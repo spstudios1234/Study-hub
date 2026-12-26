@@ -13,3 +13,6 @@
 
 .stem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px;margin-top:18px}.tool-card{min-width:0;padding:17px;border:1px solid var(--line);border-radius:14px;background:#0e1a2a}.tool-card h3{font:700 16px Manrope,sans-serif;margin:0 0 7px}.tool-card p{font-size:12px;line-height:1.5;color:var(--muted);min-height:35px}.tool-card input,.tool-card select{margin:5px 0}.tool-card .button{margin:6px 0}.constant-grid{display:grid;gap:10px}.constant-grid span{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}.constant-grid b{color:var(--text);text-align:right}.two-inputs,.three-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.three-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.tool-card .item-meta{margin-top:8px;min-height:20px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:560px){.stem-grid{grid-template-columns:1fr}.constant-grid span{display:block}.constant-grid b{display:block;text-align:left;margin-top:3px}}
+
+/* StudyHub revision and utility tools */
+#z-readiness-list{gap:4px}#z-readiness-list .quiz-option{padding:8px 10px;background:#0e1a2a;border-radius:8px}#z-readiness-list input{width:auto}.next-panel .progress-grid{margin-top:12px}
