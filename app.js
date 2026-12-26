@@ -264,3 +264,43 @@ $("z-circle-run").addEventListener("click",()=>{try{const r=z2v("z-circle-r");if
 $("z-vol-run").addEventListener("click",()=>{try{const a=z2v("z-vol-a"),shape=$("z-vol-shape").value;let v;if(a<0)throw Error("Measurements cannot be negative.");if(shape==="cube")v=a**3;if(shape==="cuboid"){const b=z2v("z-vol-b"),c=z2v("z-vol-c");if(b<0||c<0)throw Error("Measurements cannot be negative.");v=a*b*c}if(shape==="cylinder"){const c=z2v("z-vol-c");if(c<0)throw Error("Height cannot be negative.");v=Math.PI*a*a*c}if(shape==="sphere")v=4*Math.PI*a**3/3;z2out("z-vol-result","Volume = "+v.toFixed(6)+" cubic units.")}catch(e){z2out("z-vol-result",e.message)}});
 $("z-break-run").addEventListener("click",()=>{try{const f=z2v("z-break-focus"),r=z2v("z-break-rest"),n=z2v("z-break-cycles");if(f>180||r>60||!Number.isInteger(n)||n>12||f<1||r<1||n<1)throw Error("Use focus 1–180 min, break 1–60 min and 1–12 cycles.");const host=$("z-break-result");host.replaceChildren();for(let i=1;i<=n;i++)host.append(el("div","item", "Cycle "+i+": Focus "+f+" min, then break "+r+" min"+(i===n?"":".")));host.append(el("p","item-meta","Total planned time: "+(n*f+(n-1)*r)+" minutes (no break after final cycle)."))}catch(e){z2out("z-break-result",e.message)}});
 $("z-gp-run").addEventListener("click",()=>{try{const name=$("z-gp-name").value.trim(),total=z2v("z-gp-total"),done=z2v("z-gp-done");if(!name||total<=0||done<0)throw Error("Enter a goal, positive target and non-negative progress.");const pct=Math.min(100,done/total*100),host=$("z-gp-result");host.replaceChildren(el("p","item-title",name+": "+pct.toFixed(1)+"%"));const bar=el("progress");bar.max=100;bar.value=pct;host.append(bar,el("p","item-meta",done+" / "+total+" completed."))}catch(e){z2out("z-gp-result",e.message)}});
+
+
+/* StudyHub tab navigation: panels stay mounted so existing forms and data keep working. */
+(function initStudyHubTabs(){
+  const root=document.getElementById("app-view");
+  const nav=document.getElementById("studyhub-tabs");
+  if(!root||!nav)return;
+  const descriptions={home:"Your dashboard, homework, quick notes and study planner.",study:"Daily learning tools, flashcards, focus and revision helpers.",exams:"Exam schedules, practice papers, revision and readiness tools.",stem:"Science, physics, chemistry and mathematics calculators.",writing:"Dictionaries, notes, reading, language and writing tools.",community:"Study groups, discussions, challenges and teacher features.",resources:"Kerala syllabus, textbooks, learning links and saved resources."};
+  const titleOf=panel=>((panel.querySelector("h2")||{}).textContent||"").trim().toLowerCase();
+  function category(title){
+    if(/homework|quick notes|study planner/.test(title))return "home";
+    if(/exam|question bank|question paper|worksheet|revision checklist|readiness|random revision|grade calculator|countdown/.test(title))return "exams";
+    if(/calculator|converter|periodic table|geometry|formula library|stem toolbox|physics|chemistry|trigonometry|log calculator|distance & midpoint|discount|temperature|roman numeral|linear equation|base converter|sequence|triangle area|circle calculator|3d volume|fraction–decimal/.test(title))return "stem";
+    if(/study group|leaderboard|challenge|discussion forum|teacher|parent|live class|resource sharing/.test(title))return "community";
+    if(/kerala syllabus|textbook|resource|bookmark|pdf study/.test(title))return "resources";
+    if(/dictionary|notes|mind map|voice notes|reading|journal|vocabulary|grammar|typing|text-to-speech|essay|presentation|debate|citation|word & character|spelling|text case|character frequency|reflection/.test(title))return "writing";
+    return "study";
+  }
+  root.querySelectorAll(".dashboard-heading,.stats-grid").forEach(node=>node.classList.add("tab-home-only"));
+  root.querySelectorAll("section.panel").forEach(panel=>{
+    const title=titleOf(panel);
+    const tab=category(title);
+    panel.dataset.tab=tab;
+    panel.classList.toggle("tab-hidden",tab!=="home");
+  });
+  const heading=root.querySelector(".dashboard-heading"),stats=root.querySelector(".stats-grid");
+  const buttons=[...nav.querySelectorAll("[data-tab]")];
+  function activate(tab){
+    buttons.forEach(button=>{const active=button.dataset.tab===tab;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});
+    root.querySelectorAll("section.panel").forEach(panel=>panel.classList.toggle("tab-hidden",panel.dataset.tab!==tab));
+    if(heading)heading.classList.toggle("tab-hidden",tab!=="home");
+    if(stats)stats.classList.toggle("tab-hidden",tab!=="home");
+    const description=document.getElementById("tab-description");if(description)description.textContent=descriptions[tab]||"";
+    try{sessionStorage.setItem("studyhub-active-tab",tab)}catch{}
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  buttons.forEach(button=>button.addEventListener("click",()=>activate(button.dataset.tab)));
+  let initial="home";try{const saved=sessionStorage.getItem("studyhub-active-tab");if(buttons.some(b=>b.dataset.tab===saved))initial=saved}catch{}
+  activate(initial);
+})();
