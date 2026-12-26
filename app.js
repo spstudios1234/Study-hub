@@ -137,6 +137,36 @@ $("session-form").addEventListener("submit",async e=>{
   if(error){notify(error.message);return;}e.target.reset();await loadSessions();notify("Study session added.");
 });
 
+
+$("dictionary-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const word=$("dictionary-word").value.trim();
+  const host=$("dictionary-result");
+  host.replaceChildren();
+  const loading=document.createElement("p");loading.className="empty-state";loading.textContent="Looking up "+word+"…";host.append(loading);
+  try{
+    const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));
+    const data=await response.json();
+    if(!response.ok||!Array.isArray(data)||!data.length)throw new Error(data.message||"No definition found. Try another English word.");
+    host.replaceChildren();
+    const entry=data[0];
+    const title=document.createElement("div");title.className="dictionary-word-title";title.textContent=entry.word||word;host.append(title);
+    const phonetic=document.createElement("div");phonetic.className="dictionary-phonetic";phonetic.textContent=entry.phonetic||"";host.append(phonetic);
+    (entry.meanings||[]).slice(0,4).forEach(meaning=>{
+      const section=document.createElement("div");section.className="dictionary-meaning";
+      const part=document.createElement("strong");part.textContent=meaning.partOfSpeech||"Meaning";section.append(part);
+      (meaning.definitions||[]).slice(0,3).forEach(def=>{
+        const p=document.createElement("p");p.textContent=def.definition||"";section.append(p);
+        if(def.example){const ex=document.createElement("p");ex.className="dictionary-example";ex.textContent="Example: "+def.example;section.append(ex);}
+      });
+      host.append(section);
+    });
+  }catch(error){
+    host.replaceChildren();
+    const message=document.createElement("p");message.className="empty-state";message.textContent=error.message||"Dictionary lookup failed. Check your internet connection.";host.append(message);
+  }
+});
+
 db.auth.onAuthStateChange((_event,session)=>{
   currentUser=session?.user||null;
   if(currentUser){showApp();refreshAll();}else showAuth();
