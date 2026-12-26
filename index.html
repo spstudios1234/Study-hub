@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="StudyHub helps students organize homework, notes and study sessions.">
+  <title>StudyHub — Your study space</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">S</span><span>Study<span class="brand-accent">Hub</span></span></a>
+      <div class="top-actions"><span id="user-email" class="user-email"></span><button id="logout-btn" class="button button-quiet hidden">Log out</button></div>
+    </header>
+
+    <main>
+      <section id="auth-view" class="auth-layout">
+        <div class="welcome-panel">
+          <div class="eyebrow">YOUR PERSONAL STUDY SPACE</div>
+          <h1>Make every<br><span>study session</span> count.</h1>
+          <p>Keep homework, notes and your study plan together in one calm, simple workspace.</p>
+          <div class="feature-pills"><span>✓ Homework tracker</span><span>✓ Private notes</span><span>✓ Study planner</span></div>
+        </div>
+        <div class="auth-card">
+          <div class="auth-heading"><div class="eyebrow">WELCOME TO STUDYHUB</div><h2 id="auth-title">Sign in</h2><p id="auth-subtitle">Continue where you left off.</p></div>
+          <form id="auth-form">
+            <label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+            <button id="auth-submit" class="button button-primary full" type="submit">Sign in</button>
+          </form>
+          <p id="auth-message" class="message" role="status"></p>
+          <p class="switch-auth"><span id="switch-copy">New to StudyHub?</span> <button id="switch-auth" class="text-button" type="button">Create account</button></p>
+          <p class="fine-print">Your study data is private to your account.</p>
+        </div>
+      </section>
+
+      <section id="app-view" class="hidden">
+        <div class="dashboard-heading"><div><div class="eyebrow">STUDENT DASHBOARD</div><h1>Good to see you<span class="brand-accent">.</span></h1><p>Small steps today make a big difference tomorrow.</p></div><div class="date-chip" id="today-label"></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">☑</span><span class="stat-label">Open tasks</span><strong id="open-count">0</strong><small>Things to work on</small></article>
+          <article class="stat-card"><span class="stat-icon">✓</span><span class="stat-label">Completed</span><strong id="done-count">0</strong><small>Tasks finished</small></article>
+          <article class="stat-card"><span class="stat-icon">✎</span><span class="stat-label">My notes</span><strong id="note-count">0</strong><small>Ideas saved</small></article>
+        </div>
+        <div class="content-grid">
+          <section class="panel tasks-panel">
+            <div class="panel-heading"><div><div class="eyebrow">STAY ON TRACK</div><h2>Homework & tasks</h2></div><span class="panel-symbol">☑</span></div>
+            <form id="task-form" class="entry-form">
+              <input id="task-title" placeholder="What do you need to do?" maxlength="120" required aria-label="Task title">
+              <div class="form-row"><input id="task-subject" placeholder="Subject (optional)" maxlength="50" aria-label="Subject"><input id="task-due" type="date" aria-label="Due date"><select id="task-priority" aria-label="Priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div>
+              <button class="button button-primary" type="submit">＋ Add task</button>
+            </form>
+            <div id="task-list" class="item-list"><p class="empty-state">Your tasks will appear here.</p></div>
+          </section>
+
+          <section class="panel notes-panel">
+            <div class="panel-heading"><div><div class="eyebrow">SAVE YOUR IDEAS</div><h2>Quick notes</h2></div><span class="panel-symbol">✎</span></div>
+            <form id="note-form" class="entry-form">
+              <input id="note-title" placeholder="Note title" maxlength="100" required aria-label="Note title">
+              <textarea id="note-content" rows="3" placeholder="Write a reminder or idea..." maxlength="5000" aria-label="Note content"></textarea>
+              <button class="button button-primary" type="submit">＋ Save note</button>
+            </form>
+            <div id="note-list" class="item-list"><p class="empty-state">Your saved notes will appear here.</p></div>
+          </section>
+
+          <section class="panel planner-panel">
+            <div class="panel-heading"><div><div class="eyebrow">PLAN AHEAD</div><h2>Study planner</h2></div><span class="panel-symbol">◷</span></div>
+            <form id="session-form" class="entry-form">
+              <input id="session-subject" placeholder="What will you study?" maxlength="60" required aria-label="Study subject">
+              <div class="form-row"><label class="field-label">Start <input id="session-start" type="datetime-local" required></label><label class="field-label">End <input id="session-end" type="datetime-local" required></label></div>
+              <button class="button button-primary" type="submit">＋ Add session</button>
+            </form>
+            <div id="session-list" class="item-list"><p class="empty-state">Your planned sessions will appear here.</p></div>
+          </section>
+        </div>
+        <footer class="footer">StudyHub <span>•</span> Learn at your own pace.</footer>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
