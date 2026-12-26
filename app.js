@@ -1,175 +1,49 @@
-/* StudyHub — browser client. Only the public publishable key belongs here. */
-const SUPABASE_URL = "https://lmflzhnditioisnuqksj.supabase.co";
-const SUPABASE_KEY = "sb_publishable_s1gncrvwJ2kJ_n9HCUqEnQ_M2-C7c_E";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const $ = (id) => document.getElementById(id);
-let isSignUp = false;
-let currentUser = null;
-let tasks = [];
-let notes = [];
-let sessions = [];
-let toastTimer;
-
-function notify(message) {
-  const el = $("toast");
-  el.textContent = message;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
-}
-function setMessage(message, error = false) {
-  $("auth-message").textContent = message;
-  $("auth-message").classList.toggle("error", error);
-}
-function showAuth() {
-  $("auth-view").classList.remove("hidden");
-  $("app-view").classList.add("hidden");
-  $("logout-btn").classList.add("hidden");
-  $("user-email").textContent = "";
-}
-function showApp() {
-  $("auth-view").classList.add("hidden");
-  $("app-view").classList.remove("hidden");
-  $("logout-btn").classList.remove("hidden");
-  $("user-email").textContent = currentUser?.email || "";
-  $("today-label").textContent = new Intl.DateTimeFormat(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date());
-}
-function renderTasks() {
-  $("open-count").textContent = tasks.filter(t => !t.completed).length;
-  $("done-count").textContent = tasks.filter(t => t.completed).length;
-  const host = $("task-list");
-  host.replaceChildren();
-  if (!tasks.length) { host.innerHTML = '<p class="empty-state">No tasks yet. Add your first task above.</p>'; return; }
-  tasks.forEach(task => {
-    const row = document.createElement("div");
-    row.className = "item" + (task.completed ? " done" : "");
-    const check = document.createElement("input"); check.type="checkbox"; check.className="check-button"; check.checked=task.completed; check.setAttribute("aria-label","Mark task complete");
-    check.addEventListener("change", () => updateTask(task.id,{completed:check.checked}));
-    const main = document.createElement("div"); main.className="item-main";
-    const title = document.createElement("div"); title.className="item-title"; title.textContent=task.title;
-    const priority = document.createElement("span"); priority.className="priority "+task.priority; priority.textContent=task.priority;
-    title.append(priority);
-    const meta = document.createElement("div"); meta.className="item-meta"; meta.textContent=[task.subject,task.due_date ? "Due "+new Date(task.due_date+"T00:00:00").toLocaleDateString() : ""].filter(Boolean).join(" • ") || "No subject or due date";
-    main.append(title,meta);
-    const actions = document.createElement("div"); actions.className="item-actions";
-    const del = document.createElement("button"); del.className="icon-button"; del.textContent="Delete"; del.addEventListener("click",()=>deleteItem("study_tasks",task.id,loadTasks));
-    actions.append(del); row.append(check,main,actions); host.append(row);
-  });
-}
-function renderNotes() {
-  $("note-count").textContent=notes.length;
-  const host=$("note-list"); host.replaceChildren();
-  if(!notes.length){host.innerHTML='<p class="empty-state">No notes saved yet.</p>';return;}
-  notes.forEach(note=>{
-    const row=document.createElement("div");row.className="item";
-    const main=document.createElement("div");main.className="item-main";
-    const title=document.createElement("div");title.className="item-title";title.textContent=note.title;
-    const body=document.createElement("div");body.className="item-meta";body.textContent=note.content || "Empty note";
-    main.append(title,body);
-    const del=document.createElement("button");del.className="icon-button";del.textContent="Delete";del.addEventListener("click",()=>deleteItem("study_notes",note.id,loadNotes));
-    row.append(main,del);host.append(row);
-  });
-}
-function renderSessions() {
-  const host=$("session-list");host.replaceChildren();
-  if(!sessions.length){host.innerHTML='<p class="empty-state">No study sessions planned yet.</p>';return;}
-  sessions.forEach(session=>{
-    const row=document.createElement("div");row.className="item";
-    const main=document.createElement("div");main.className="item-main";
-    const title=document.createElement("div");title.className="item-title";title.textContent=session.subject;
-    const start=new Date(session.starts_at),end=new Date(session.ends_at);
-    const meta=document.createElement("div");meta.className="item-meta";meta.textContent=start.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})+" – "+end.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
-    main.append(title,meta);
-    const del=document.createElement("button");del.className="icon-button";del.textContent="Delete";del.addEventListener("click",()=>deleteItem("study_sessions",session.id,loadSessions));
-    row.append(main,del);host.append(row);
-  });
-}
-async function loadTasks(){const {data,error}=await db.from("study_tasks").select("*").order("created_at",{ascending:false});if(error)throw error;tasks=data||[];renderTasks();}
-async function loadNotes(){const {data,error}=await db.from("study_notes").select("*").order("created_at",{ascending:false});if(error)throw error;notes=data||[];renderNotes();}
-async function loadSessions(){const {data,error}=await db.from("study_sessions").select("*").order("starts_at",{ascending:true});if(error)throw error;sessions=data||[];renderSessions();}
-async function refreshAll(){try{await Promise.all([loadTasks(),loadNotes(),loadSessions()]);}catch(e){notify("Could not load your data: "+e.message);}}
-async function updateTask(id,changes){const {error}=await db.from("study_tasks").update(changes).eq("id",id);if(error){notify(error.message);return;}await loadTasks();}
-async function deleteItem(table,id,reload){if(!confirm("Delete this item?"))return;const {error}=await db.from(table).delete().eq("id",id);if(error){notify(error.message);return;}await reload();notify("Deleted.");}
-
-$("switch-auth").addEventListener("click",()=>{
-  isSignUp=!isSignUp;
-  $("auth-title").textContent=isSignUp?"Create account":"Sign in";
-  $("auth-subtitle").textContent=isSignUp?"Create your private study space.":"Continue where you left off.";
-  $("auth-submit").textContent=isSignUp?"Create account":"Sign in";
-  $("switch-copy").textContent=isSignUp?"Already have an account?":"New to StudyHub?";
-  $("switch-auth").textContent=isSignUp?"Sign in":"Create account";
-  $("password").autocomplete=isSignUp?"new-password":"current-password";
-  setMessage("");
-});
-$("auth-form").addEventListener("submit",async e=>{
-  e.preventDefault();const button=$("auth-submit");button.disabled=true;setMessage("Please wait…");
-  const email=$("email").value.trim(),password=$("password").value;
-  try{
-    if(isSignUp){
-      const {data,error}=await db.auth.signUp({email,password});
-      if(error)throw error;
-      if(data.session){currentUser=data.user;showApp();await refreshAll();}
-      else setMessage("Account created. Check your email for the confirmation link, then return here to sign in.");
-    }else{
-      const {data,error}=await db.auth.signInWithPassword({email,password});
-      if(error)throw error;currentUser=data.user;showApp();setMessage("");await refreshAll();
-    }
-  }catch(error){setMessage(error.message||"Something went wrong.",true);}
-  finally{button.disabled=false;}
-});
-$("logout-btn").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error){notify(error.message);return;}currentUser=null;showAuth();notify("You are signed out.");});
-$("task-form").addEventListener("submit",async e=>{
-  e.preventDefault();const title=$("task-title").value.trim();if(!title)return;
-  const payload={user_id:currentUser.id,title,subject:$("task-subject").value.trim(),due_date:$("task-due").value||null,priority:$("task-priority").value};
-  const {error}=await db.from("study_tasks").insert(payload);if(error){notify(error.message);return;}
-  e.target.reset();await loadTasks();notify("Task added.");
-});
-$("note-form").addEventListener("submit",async e=>{
-  e.preventDefault();const title=$("note-title").value.trim();if(!title)return;
-  const {error}=await db.from("study_notes").insert({user_id:currentUser.id,title,content:$("note-content").value.trim()});if(error){notify(error.message);return;}
-  e.target.reset();await loadNotes();notify("Note saved.");
-});
-$("session-form").addEventListener("submit",async e=>{
-  e.preventDefault();const start=$("session-start").value,end=$("session-end").value;
-  if(!start||!end||new Date(end)<=new Date(start)){notify("Choose an end time after the start time.");return;}
-  const {error}=await db.from("study_sessions").insert({user_id:currentUser.id,subject:$("session-subject").value.trim(),starts_at:new Date(start).toISOString(),ends_at:new Date(end).toISOString()});
-  if(error){notify(error.message);return;}e.target.reset();await loadSessions();notify("Study session added.");
-});
-
-
-$("dictionary-form").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const word=$("dictionary-word").value.trim();
-  const host=$("dictionary-result");
-  host.replaceChildren();
-  const loading=document.createElement("p");loading.className="empty-state";loading.textContent="Looking up "+word+"…";host.append(loading);
-  try{
-    const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));
-    const data=await response.json();
-    if(!response.ok||!Array.isArray(data)||!data.length)throw new Error(data.message||"No definition found. Try another English word.");
-    host.replaceChildren();
-    const entry=data[0];
-    const title=document.createElement("div");title.className="dictionary-word-title";title.textContent=entry.word||word;host.append(title);
-    const phonetic=document.createElement("div");phonetic.className="dictionary-phonetic";phonetic.textContent=entry.phonetic||"";host.append(phonetic);
-    (entry.meanings||[]).slice(0,4).forEach(meaning=>{
-      const section=document.createElement("div");section.className="dictionary-meaning";
-      const part=document.createElement("strong");part.textContent=meaning.partOfSpeech||"Meaning";section.append(part);
-      (meaning.definitions||[]).slice(0,3).forEach(def=>{
-        const p=document.createElement("p");p.textContent=def.definition||"";section.append(p);
-        if(def.example){const ex=document.createElement("p");ex.className="dictionary-example";ex.textContent="Example: "+def.example;section.append(ex);}
-      });
-      host.append(section);
-    });
-  }catch(error){
-    host.replaceChildren();
-    const message=document.createElement("p");message.className="empty-state";message.textContent=error.message||"Dictionary lookup failed. Check your internet connection.";host.append(message);
-  }
-});
-
-db.auth.onAuthStateChange((_event,session)=>{
-  currentUser=session?.user||null;
-  if(currentUser){showApp();refreshAll();}else showAuth();
-});
+/* StudyHub authenticated client. Never put a Supabase secret/service_role key here. */
+const SUPABASE_URL="https://lmflzhnditioisnuqksj.supabase.co";
+const SUPABASE_KEY="sb_publishable_s1gncrvwJ2kJ_n9HCUqEnQ_M2-C7c_E";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null,isSignUp=false,tasks=[],notes=[],sessions=[],flashcards=[],groups=[],quizQuestions=[],quizIndex=0,quizScore=0,quizTopic="Science",timerSeconds=1500,timerInterval=null,timerRunning=false;
+const formulas=[["Speed","speed = distance ÷ time","Physics"],["Density","density = mass ÷ volume","Physics"],["Force","F = m × a","Physics"],["Work","W = force × displacement","Physics"],["Ohm's law","V = I × R","Physics"],["Rectangle area","A = length × breadth","Mathematics"],["Triangle area","A = ½ × base × height","Mathematics"],["Circle circumference","C = 2πr","Mathematics"],["Circle area","A = πr²","Mathematics"],["Pythagoras theorem","a² + b² = c²","Mathematics"],["Simple interest","SI = (P × R × T) ÷ 100","Mathematics"],["Average","sum of values ÷ number of values","Mathematics"]];
+const quizBank={
+ Science:[["Which gas do plants absorb during photosynthesis?",["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],1],["What is the SI unit of force?",["Joule","Watt","Newton","Pascal"],2],["Which cell part controls its activities?",["Nucleus","Cell wall","Vacuole","Cytoplasm"],0],["Which planet is called the Red Planet?",["Venus","Mars","Jupiter","Mercury"],1],["What is water's boiling point at sea level?",["50°C","80°C","100°C","120°C"],2]],
+ Mathematics:[["What is 12 × 8?",["86","96","108","88"],1],["What is the square of 9?",["18","72","81","99"],2],["What is ¾ as a decimal?",["0.25","0.5","0.75","1.25"],2],["A triangle's angles add up to?",["90°","180°","270°","360°"],1],["Square perimeter with side 5 cm?",["10 cm","15 cm","20 cm","25 cm"],2]],
+ "General Knowledge":[["What is Kerala's capital?",["Kochi","Kozhikode","Thiruvananthapuram","Thrissur"],2],["Which is the largest ocean?",["Atlantic","Indian","Arctic","Pacific"],3],["Which is India's national animal?",["Lion","Tiger","Elephant","Peacock"],1],["How many colours are traditionally in a rainbow?",["5","6","7","8"],2],["Which planet is largest?",["Earth","Saturn","Jupiter","Neptune"],2]]
+};
+function notify(s){const el=$("toast");el.textContent=s;el.classList.add("show");clearTimeout(window.studyToast);window.studyToast=setTimeout(()=>el.classList.remove("show"),2700);}
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+function showAuth(){$("auth-view").classList.remove("hidden");$("app-view").classList.add("hidden");$("logout-btn").classList.add("hidden");$("user-email").textContent="";}
+function showApp(){$("auth-view").classList.add("hidden");$("app-view").classList.remove("hidden");$("logout-btn").classList.remove("hidden");$("user-email").textContent=currentUser?.email||"";$("today-label").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date());}
+async function getRows(table,order="created_at"){const {data,error}=await db.from(table).select("*").order(order,{ascending:false});if(error)throw error;return data||[];}
+async function refreshAll(){try{[tasks,notes,sessions,flashcards]=await Promise.all([getRows("study_tasks"),getRows("study_notes"),getRows("study_sessions","starts_at"),getRows("study_flashcards")]);renderTasks();renderNotes();renderSessions();renderFlashcards();await loadGroups();await refreshProgress();}catch(e){notify("Could not load some data: "+e.message);}}
+function renderTasks(){ $("open-count").textContent=tasks.filter(x=>!x.completed).length;$("done-count").textContent=tasks.filter(x=>x.completed).length;const host=$("task-list");host.replaceChildren();if(!tasks.length)host.append(el("p","empty-state","No tasks yet. Add your first task above."));tasks.forEach(t=>{const row=el("div","item"+(t.completed?" done":"")),check=el("input","check-button"),main=el("div","item-main"),title=el("div","item-title",t.title),pr=el("span","priority "+t.priority,t.priority),del=el("button","icon-button","Delete");check.type="checkbox";check.checked=t.completed;check.addEventListener("change",()=>updateTask(t.id,{completed:check.checked}));title.append(pr);main.append(title,el("div","item-meta",[t.subject,t.due_date?"Due "+new Date(t.due_date+"T00:00:00").toLocaleDateString():""].filter(Boolean).join(" • ")||"No subject or due date"));del.addEventListener("click",()=>deleteRow("study_tasks",t.id,async()=>{tasks=await getRows("study_tasks");renderTasks();await refreshProgress();}));row.append(check,main,del);host.append(row);});}
+function renderNotes(){$("note-count").textContent=notes.length;const host=$("note-list");host.replaceChildren();if(!notes.length)host.append(el("p","empty-state","No notes saved yet."));notes.forEach(n=>{const row=el("div","item"),main=el("div","item-main"),del=el("button","icon-button","Delete");main.append(el("div","item-title",n.title),el("div","item-meta",n.content||"Empty note"));if(n.subject||(n.tags||[]).length)main.append(el("div","item-meta",[n.subject,(n.tags||[]).join(", ")].filter(Boolean).join(" • ")));del.addEventListener("click",()=>deleteRow("study_notes",n.id,async()=>{notes=await getRows("study_notes");renderNotes();}));row.append(main,del);host.append(row);});}
+function renderSessions(){const host=$("session-list");host.replaceChildren();if(!sessions.length)host.append(el("p","empty-state","No study sessions planned yet."));sessions.forEach(s=>{const row=el("div","item"),main=el("div","item-main"),del=el("button","icon-button","Delete"),a=new Date(s.starts_at),b=new Date(s.ends_at);main.append(el("div","item-title",s.subject),el("div","item-meta",a.toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})+" – "+b.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})));del.addEventListener("click",()=>deleteRow("study_sessions",s.id,async()=>{sessions=await getRows("study_sessions","starts_at");renderSessions();}));row.append(main,del);host.append(row);});}
+function renderFlashcards(){const host=$("flashcard-list");host.replaceChildren();if(!flashcards.length)host.append(el("p","empty-state","Your flashcards will appear here."));flashcards.forEach(c=>{const card=el("div","flashcard"),back=el("p","item-meta","Tap the card to reveal the answer"),del=el("button","icon-button","Delete");card.append(el("strong","",c.front),back);card.addEventListener("click",()=>{back.hidden=!back.hidden;back.textContent=c.back;});del.addEventListener("click",e=>{e.stopPropagation();deleteRow("study_flashcards",c.id,async()=>{flashcards=await getRows("study_flashcards");renderFlashcards();});});card.append(del);host.append(card);});}
+async function deleteRow(table,id,reload){if(!confirm("Delete this item?"))return;const {error}=await db.from(table).delete().eq("id",id);if(error){notify(error.message);return;}await reload();notify("Deleted.");}
+async function updateTask(id,changes){const {error}=await db.from("study_tasks").update(changes).eq("id",id);if(error){notify(error.message);return;}tasks=await getRows("study_tasks");renderTasks();await refreshProgress();}
+$("switch-auth").addEventListener("click",()=>{isSignUp=!isSignUp;$("auth-title").textContent=isSignUp?"Create account":"Sign in";$("auth-subtitle").textContent=isSignUp?"Create your private study space.":"Continue where you left off.";$("auth-submit").textContent=isSignUp?"Create account":"Sign in";$("switch-copy").textContent=isSignUp?"Already have an account?":"New to StudyHub?";$("switch-auth").textContent=isSignUp?"Sign in":"Create account";$("password").autocomplete=isSignUp?"new-password":"current-password";$("auth-message").textContent="";});
+$("auth-form").addEventListener("submit",async e=>{e.preventDefault();const b=$("auth-submit");b.disabled=true;$("auth-message").textContent="Please wait…";try{const email=$("email").value.trim(),password=$("password").value;if(isSignUp){const {data,error}=await db.auth.signUp({email,password});if(error)throw error;if(data.session){currentUser=data.user;showApp();await refreshAll();}else $("auth-message").textContent="Account created. Check your email for the confirmation link, then sign in.";}else{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;showApp();await refreshAll();}}catch(err){$("auth-message").textContent=err.message||"Something went wrong.";$("auth-message").classList.add("error");}finally{b.disabled=false;}});
+$("logout-btn").addEventListener("click",async()=>{if(timerInterval)clearInterval(timerInterval);const {error}=await db.auth.signOut();if(error){notify(error.message);return;}currentUser=null;showAuth();notify("Signed out.");});
+$("task-form").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("study_tasks").insert({user_id:currentUser.id,title:$("task-title").value.trim(),subject:$("task-subject").value.trim(),due_date:$("task-due").value||null,priority:$("task-priority").value});if(error){notify(error.message);return;}e.target.reset();tasks=await getRows("study_tasks");renderTasks();await refreshProgress();notify("Task added.");});
+$("note-form").addEventListener("submit",async e=>{e.preventDefault();const tags=$("note-tags").value.split(",").map(x=>x.trim()).filter(Boolean);const {error}=await db.from("study_notes").insert({user_id:currentUser.id,title:$("note-title").value.trim(),subject:$("note-subject").value.trim(),tags,content:$("note-content").value.trim()});if(error){notify(error.message);return;}e.target.reset();notes=await getRows("study_notes");renderNotes();notify("Note saved.");});
+$("session-form").addEventListener("submit",async e=>{e.preventDefault();const a=$("session-start").value,b=$("session-end").value;if(!a||!b||new Date(b)<=new Date(a)){notify("Choose an end time after the start time.");return;}const {error}=await db.from("study_sessions").insert({user_id:currentUser.id,subject:$("session-subject").value.trim(),starts_at:new Date(a).toISOString(),ends_at:new Date(b).toISOString()});if(error){notify(error.message);return;}e.target.reset();sessions=await getRows("study_sessions","starts_at");renderSessions();notify("Study session added.");});
+$("dictionary-form").addEventListener("submit",async e=>{e.preventDefault();const word=$("dictionary-word").value.trim(),host=$("dictionary-result");host.textContent="Looking up…";try{const r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word)),d=await r.json();if(!r.ok||!Array.isArray(d))throw new Error(d.message||"No definition found.");host.replaceChildren(el("div","dictionary-word-title",d[0].word||word),el("div","dictionary-phonetic",d[0].phonetic||""));(d[0].meanings||[]).slice(0,4).forEach(m=>{const sec=el("div","dictionary-meaning");sec.append(el("strong","",m.partOfSpeech||"Meaning"));(m.definitions||[]).slice(0,3).forEach(x=>{sec.append(el("p","",x.definition||""));if(x.example)sec.append(el("p","dictionary-example","Example: "+x.example));});host.append(sec);});}catch(err){host.textContent=err.message||"Dictionary lookup failed."; }});
+$("flashcard-form").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("study_flashcards").insert({user_id:currentUser.id,front:$("card-front").value.trim(),back:$("card-back").value.trim()});if(error){notify(error.message);return;}e.target.reset();flashcards=await getRows("study_flashcards");renderFlashcards();notify("Flashcard saved.");});
+function showQuiz(){quizTopic=$("quiz-topic").value;quizQuestions=quizBank[quizTopic].map(x=>({q:x[0],opts:x[1],answer:x[2]}));quizIndex=0;quizScore=0;nextQuizQuestion();}
+function nextQuizQuestion(){const host=$("quiz-area");host.replaceChildren();if(quizIndex>=quizQuestions.length){host.append(el("p","item-title","Quiz complete: "+quizScore+"/"+quizQuestions.length));const save=el("button","button button-primary","Save score");save.addEventListener("click",async()=>{const {error}=await db.from("study_quiz_attempts").insert({user_id:currentUser.id,topic:quizTopic,score:quizScore,total:quizQuestions.length});if(error){notify(error.message);return;}save.disabled=true;save.textContent="Saved";await refreshProgress();notify("Quiz score saved.");});host.append(save);return;}const q=quizQuestions[quizIndex],wrap=el("div","quiz-question"),form=el("form","entry-form");wrap.append(el("div","item-meta","Question "+(quizIndex+1)+" of "+quizQuestions.length),el("p","",q.q));q.opts.forEach((v,i)=>{const label=el("label","quiz-option"),radio=el("input");radio.type="radio";radio.name="quiz-answer";radio.value=i;radio.required=true;label.append(radio,document.createTextNode(v));form.append(label);});const btn=el("button","button button-primary","Next");btn.type="submit";form.append(btn);form.addEventListener("submit",e=>{e.preventDefault();const choice=Number(new FormData(form).get("quiz-answer"));if(choice===q.answer)quizScore++;quizIndex++;nextQuizQuestion();});wrap.append(form);host.append(wrap);}
+$("start-quiz").addEventListener("click",showQuiz);
+function renderFormulas(filter=""){const host=$("formula-list");host.replaceChildren();formulas.filter(f=>f.join(" ").toLowerCase().includes(filter.toLowerCase())).forEach(f=>{const row=el("div","item"),main=el("div","item-main");main.append(el("div","item-title",f[0]),el("div","item-meta",f[1]+" • "+f[2]));row.append(main);host.append(row);});if(!host.children.length)host.append(el("p","empty-state","No matching formula."));}
+$("formula-search").addEventListener("input",e=>renderFormulas(e.target.value));renderFormulas();
+$("ml-dictionary-form").addEventListener("submit",async e=>{e.preventDefault();const word=$("ml-word").value.trim(),host=$("ml-result");host.textContent="Translating…";try{const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(word)+"&langpair=en|ml"),d=await r.json(),meaning=d?.responseData?.translatedText;if(!meaning||d.responseStatus!==200)throw new Error("No translation available. Try another word.");host.replaceChildren(el("div","dictionary-word-title",meaning),el("p","item-meta","English: "+word+" • Malayalam translation"));}catch(err){host.textContent=err.message||"Translation failed. Check your connection."; }});
+function drawTimer(){$("timer-display").textContent=String(Math.floor(timerSeconds/60)).padStart(2,"0")+":"+String(timerSeconds%60).padStart(2,"0");}
+$("timer-start").addEventListener("click",()=>{if(timerRunning){clearInterval(timerInterval);timerRunning=false;$("timer-start").textContent="Resume";return;}timerRunning=true;$("timer-start").textContent="Pause";timerInterval=setInterval(async()=>{timerSeconds--;drawTimer();if(timerSeconds<=0){clearInterval(timerInterval);timerRunning=false;timerSeconds=1500;$("timer-start").textContent="Start";drawTimer();const {error}=await db.from("study_focus_sessions").insert({user_id:currentUser.id,duration_seconds:1500});if(error)notify(error.message);else{notify("Focus session completed!");await refreshProgress();}}},1000);});
+$("timer-reset").addEventListener("click",()=>{clearInterval(timerInterval);timerRunning=false;timerSeconds=1500;$("timer-start").textContent="Start";drawTimer();});
+async function loadGroups(){const {data,error}=await db.from("study_group_members").select("group_id,study_groups(id,name,join_code)").order("joined_at",{ascending:false});if(error)throw error;groups=(data||[]).map(x=>x.study_groups).filter(Boolean);const host=$("group-list");host.replaceChildren();if(!groups.length)host.append(el("p","empty-state","Create a group or join with an invite code."));groups.forEach(g=>{const card=el("div","item"),main=el("div","item-main"),code=el("div","item-meta","Invite code: "+g.join_code),form=el("form","entry-form"),input=el("input"),send=el("button","button button-quiet","Post"),posts=el("div","group-posts");main.append(el("div","item-title",g.name),code);input.placeholder="Share a message";input.maxLength=2000;input.required=true;send.type="submit";form.append(input,send);form.addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("study_group_posts").insert({group_id:g.id,user_id:currentUser.id,message:input.value.trim()});if(error){notify(error.message);return;}input.value="";await loadPosts(g.id,posts);});card.append(main,form,posts);host.append(card);loadPosts(g.id,posts);});}
+async function loadPosts(id,host){const {data,error}=await db.from("study_group_posts").select("message").eq("group_id",id).order("created_at",{ascending:false}).limit(10);host.replaceChildren();if(error){host.append(el("p","item-meta","Posts unavailable"));return;}if(!data?.length)host.append(el("p","item-meta","No messages yet."));(data||[]).forEach(p=>host.append(el("div","group-post",p.message)));}
+$("group-create-form").addEventListener("submit",async e=>{e.preventDefault();const name=$("group-name").value.trim(),alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const bytes=crypto.getRandomValues(new Uint8Array(6)),code=Array.from(bytes).map(x=>alphabet[x%alphabet.length]).join("");const {data,error}=await db.from("study_groups").insert({owner_id:currentUser.id,name,join_code:code}).select("id").single();if(error){notify(error.message);return;}const m=await db.from("study_group_members").insert({group_id:data.id,user_id:currentUser.id});if(m.error){notify(m.error.message);return;}e.target.reset();await loadGroups();notify("Group created. Share the invite code.");});
+$("group-join-form").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.rpc("join_study_group",{p_code:$("group-code").value.trim()});if(error){notify(error.message);return;}e.target.reset();await loadGroups();notify("You joined the group.");});
+async function refreshProgress(){const [q,f,b]=await Promise.all([getRows("study_quiz_attempts"),getRows("study_focus_sessions"),getRows("study_badges")]);const done=tasks.filter(t=>t.completed).length,minutes=Math.floor(f.reduce((s,x)=>s+x.duration_seconds,0)/60);$("progress-tasks").textContent=done;$("progress-quizzes").textContent=q.length;$("progress-focus").textContent=minutes;const wanted=[];if(done>=1)wanted.push(["first-task","First Step"]);if(done>=5)wanted.push(["five-tasks","Task Champion"]);if(q.length>=1)wanted.push(["first-quiz","Quiz Starter"]);if(q.length>=5)wanted.push(["five-quizzes","Quiz Explorer"]);if(minutes>=25)wanted.push(["first-focus","Focus Finisher"]);if(f.length>=5)wanted.push(["five-focus","Focus Hero"]);for(const [key] of wanted)if(!b.some(x=>x.badge_key===key)){const r=await db.from("study_badges").insert({user_id:currentUser.id,badge_key:key});if(r.error&&r.error.code!=="23505")console.warn(r.error.message);}const {data:earned,error}=await db.from("study_badges").select("*").order("earned_at",{ascending:true});const names={"first-task":"First Step","five-tasks":"Task Champion","first-quiz":"Quiz Starter","five-quizzes":"Quiz Explorer","first-focus":"Focus Finisher","five-focus":"Focus Hero"},host=$("badge-list");host.replaceChildren();if(error||!earned?.length)host.append(el("p","empty-state","Complete tasks, quizzes and focus sessions to earn badges."));else earned.forEach(x=>host.append(el("span","earned-badge","★ "+(names[x.badge_key]||x.badge_key))));}
+db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(currentUser){showApp();refreshAll();}else{showAuth();if(timerInterval)clearInterval(timerInterval);}});
 async function start(){const {data:{session}}=await db.auth.getSession();if(session?.user){currentUser=session.user;showApp();await refreshAll();}else showAuth();}
 start();
