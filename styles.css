@@ -30,3 +30,20 @@
 #app-view .panel.tab-hidden{display:none!important}
 #app-view .dashboard-heading.tab-hidden,#app-view .stats-grid.tab-hidden{display:none!important}
 @media(max-width:560px){.tab-nav{position:static;gap:6px}.tab-button{flex:1 1 calc(33.333% - 6px);padding:9px 6px;font-size:12px}}
+
+
+/* Highly visible, individually coloured StudyHub navigation */
+#studyhub-tabs.tab-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px!important;margin:0 0 22px!important;padding:14px!important;background:#101b2c!important;border:2px solid #52647d!important;border-radius:18px!important;position:relative!important;z-index:50!important;box-shadow:0 8px 24px #0005!important}
+#studyhub-tabs .tab-button{display:flex!important;align-items:center!important;justify-content:center!important;min-height:54px!important;width:100%!important;padding:12px 9px!important;border:2px solid transparent!important;border-radius:12px!important;color:#101827!important;font-size:14px!important;font-weight:800!important;letter-spacing:.1px!important;opacity:1!important;visibility:visible!important;cursor:pointer!important;box-shadow:0 3px 0 #0004!important;transition:transform .15s,filter .15s,box-shadow .15s!important}
+#studyhub-tabs .tab-button:nth-child(1){background:#38bdf8!important;border-color:#7dd3fc!important}
+#studyhub-tabs .tab-button:nth-child(2){background:#4ade80!important;border-color:#86efac!important}
+#studyhub-tabs .tab-button:nth-child(3){background:#fbbf24!important;border-color:#fde68a!important}
+#studyhub-tabs .tab-button:nth-child(4){background:#c084fc!important;border-color:#d8b4fe!important}
+#studyhub-tabs .tab-button:nth-child(5){background:#fb7185!important;border-color:#fda4af!important}
+#studyhub-tabs .tab-button:nth-child(6){background:#2dd4bf!important;border-color:#5eead4!important}
+#studyhub-tabs .tab-button:nth-child(7){background:#f97316!important;border-color:#fdba74!important}
+#studyhub-tabs .tab-button:hover{filter:brightness(1.12)!important;transform:translateY(-2px)!important}
+#studyhub-tabs .tab-button.active{filter:brightness(1.12) saturate(1.15)!important;outline:3px solid #fff!important;outline-offset:2px!important;box-shadow:0 0 0 5px #ffffff20,0 5px 0 #0005!important}
+#studyhub-tabs .tab-button:focus-visible{outline:3px solid white!important;outline-offset:3px!important}
+#tab-description{display:block!important;color:#d7e5f5!important;font-size:13px!important;margin:-10px 0 18px!important;min-height:20px}
+@media(max-width:560px){#studyhub-tabs.tab-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;position:relative!important}#studyhub-tabs .tab-button{min-height:48px!important;font-size:13px!important}}
