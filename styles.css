@@ -6,3 +6,5 @@
 
 
 .extended-panel{margin-top:17px}.extended-panel .resource-grid{margin-top:10px}.extended-panel .item{align-items:flex-start}.extended-panel textarea{line-height:1.5}.extended-panel .quiz-option{display:flex;align-items:center;gap:8px}.extended-panel .quiz-option input{width:auto}.extended-panel .item-title{line-height:1.5}#review-queue .item{flex-wrap:wrap}#review-queue .item-main{flex-basis:100%}#review-queue button{margin-top:4px}#mock-area .quiz-question{width:100%}#mock-history{border-top:1px solid var(--line);padding-top:8px}
+
+.exam-hall .content-grid,.exam-hall .extended-panel:not(#mock-area){display:none!important}.exam-hall #mock-area{display:block!important}.exam-hall .feature-panel:not(.extended-panel){display:none!important}.exam-hall .panel{max-width:760px;margin:16px auto}
