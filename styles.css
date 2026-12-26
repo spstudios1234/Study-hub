@@ -47,3 +47,6 @@
 #studyhub-tabs .tab-button:focus-visible{outline:3px solid white!important;outline-offset:3px!important}
 #tab-description{display:block!important;color:#d7e5f5!important;font-size:13px!important;margin:-10px 0 18px!important;min-height:20px}
 @media(max-width:560px){#studyhub-tabs.tab-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important;position:relative!important}#studyhub-tabs .tab-button{min-height:48px!important;font-size:13px!important}}
+
+/* Maths extension pack layout */
+#n-prob-result,#n-pc-result,#n-int-result,#n-fact-result,#n-slope-result,#n-sa-result,#n-vec-result,#n-mat-result,#n-quart-result,#n-fn-result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;margin-top:10px}.next-panel label{display:block;font-size:12px;color:var(--muted)}.next-panel label input{display:block;width:100%;margin-top:5px}
