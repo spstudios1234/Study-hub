@@ -276,7 +276,7 @@ $("z-gp-run").addEventListener("click",()=>{try{const name=$("z-gp-name").value.
   function category(title){
     if(/homework|quick notes|study planner/.test(title))return "home";
     if(/exam|question bank|question paper|worksheet|revision checklist|readiness|random revision|grade calculator|countdown/.test(title))return "exams";
-    if(/calculator|converter|periodic table|geometry|formula library|stem toolbox|physics|chemistry|trigonometry|log calculator|distance & midpoint|discount|temperature|roman numeral|linear equation|base converter|sequence|triangle area|circle calculator|3d volume|fraction–decimal/.test(title))return "stem";
+    if(/calculator|converter|periodic table|geometry|formula library|stem toolbox|physics|chemistry|trigonometry|log calculator|distance & midpoint|discount|temperature|roman numeral|linear equation|base converter|sequence|triangle area|circle calculator|3d volume|fraction–decimal|permutations|combinations|interest|factorial|quartiles|linear function table|probability/.test(title))return "stem";
     if(/study group|leaderboard|challenge|discussion forum|teacher|parent|live class|resource sharing/.test(title))return "community";
     if(/kerala syllabus|textbook|resource|bookmark|pdf study/.test(title))return "resources";
     if(/dictionary|notes|mind map|voice notes|reading|journal|vocabulary|grammar|typing|text-to-speech|essay|presentation|debate|citation|word & character|spelling|text case|character frequency|reflection/.test(title))return "writing";
