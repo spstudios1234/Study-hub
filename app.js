@@ -4,6 +4,7 @@ const SUPABASE_KEY="sb_publishable_s1gncrvwJ2kJ_n9HCUqEnQ_M2-C7c_E";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let currentUser=null,isSignUp=false,tasks=[],notes=[],sessions=[],flashcards=[],groups=[],quizQuestions=[],quizIndex=0,quizScore=0,quizTopic="Science",timerSeconds=1500,timerInterval=null,timerRunning=false;
+let activeStudyGroup=null,studyGroupChatChannel=null;
 const formulas=[["Speed","speed = distance ÷ time","Physics"],["Density","density = mass ÷ volume","Physics"],["Force","F = m × a","Physics"],["Work","W = force × displacement","Physics"],["Ohm's law","V = I × R","Physics"],["Rectangle area","A = length × breadth","Mathematics"],["Triangle area","A = ½ × base × height","Mathematics"],["Circle circumference","C = 2πr","Mathematics"],["Circle area","A = πr²","Mathematics"],["Pythagoras theorem","a² + b² = c²","Mathematics"],["Simple interest","SI = (P × R × T) ÷ 100","Mathematics"],["Average","sum of values ÷ number of values","Mathematics"]];
 const quizBank={
  Science:[["Which gas do plants absorb during photosynthesis?",["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],1],["What is the SI unit of force?",["Joule","Watt","Newton","Pascal"],2],["Which cell part controls its activities?",["Nucleus","Cell wall","Vacuole","Cytoplasm"],0],["Which planet is called the Red Planet?",["Venus","Mars","Jupiter","Mercury"],1],["What is water's boiling point at sea level?",["50°C","80°C","100°C","120°C"],2]],
@@ -48,11 +49,8 @@ async function loadGroups(){
  if(!groups.length)host.append(el("p","empty-state","Create a group or join with an invite code."));
  groups.forEach(g=>{
   const card=el("div","group-card"),main=el("div","item-main"),code=el("div","item-meta","Invite code: "+g.join_code);
-  const chatForm=el("form","entry-form"),chatInput=el("input"),send=el("button","button button-quiet","Post"),posts=el("div","group-posts");
   main.append(el("div","item-title",g.name),code);
-  chatInput.placeholder="Share a message";chatInput.maxLength=2000;chatInput.required=true;send.type="submit";
-  chatForm.append(chatInput,send);
-  chatForm.addEventListener("submit",async e=>{e.preventDefault();const message=chatInput.value.trim();if(!message)return;send.disabled=true;const {error}=await db.from("study_group_posts").insert({group_id:g.id,user_id:currentUser.id,message});send.disabled=false;if(error){notify(error.message);return;}chatInput.value="";await loadPosts(g.id,posts);});
+  const enter=el("button","button button-primary group-enter-button","Enter Group");enter.type="button";enter.addEventListener("click",()=>openStudyGroupChat(g));
   const tools=el("details","group-tools"),summary=el("summary","","Group workspace · tasks, resources & events");tools.append(summary);
   const taskBox=el("section","group-tool-box"),taskForm=el("form","entry-form"),taskTitle=el("input"),taskDetails=el("input"),taskDue=el("input"),taskAdd=el("button","button button-primary","Add group task"),taskList=el("div","item-list");
   taskBox.append(el("h3","","Shared task board"));taskTitle.placeholder="Task title";taskTitle.maxLength=140;taskTitle.required=true;taskDetails.placeholder="Details (optional)";taskDetails.maxLength=1000;taskDue.type="date";taskDue.setAttribute("aria-label","Task due date");taskAdd.type="submit";taskForm.append(taskTitle,taskDetails,taskDue,taskAdd);taskBox.append(taskForm,taskList);
@@ -63,11 +61,67 @@ async function loadGroups(){
   const eventBox=el("section","group-tool-box"),eventForm=el("form","entry-form"),eventTitle=el("input"),eventDetails=el("input"),eventTime=el("input"),eventAdd=el("button","button button-primary","Add group event"),eventList=el("div","item-list");
   eventBox.append(el("h3","","Group events & study meets"));eventTitle.placeholder="Event or study session title";eventTitle.maxLength=120;eventTitle.required=true;eventDetails.placeholder="Details (optional)";eventDetails.maxLength=1000;eventTime.type="datetime-local";eventTime.required=true;eventAdd.type="submit";eventForm.append(eventTitle,eventDetails,eventTime,eventAdd);eventBox.append(eventForm,eventList);
   eventForm.addEventListener("submit",async e=>{e.preventDefault();const starts=new Date(eventTime.value);if(!eventTime.value||Number.isNaN(starts.getTime())||starts.getTime()<Date.now()-60000){notify("Choose a future date and time.");return;}eventAdd.disabled=true;const {error}=await db.from("study_group_events").insert({group_id:g.id,created_by:currentUser.id,title:eventTitle.value.trim(),details:eventDetails.value.trim(),starts_at:starts.toISOString()});eventAdd.disabled=false;if(error){notify(error.message);return;}eventForm.reset();await loadGroupEvents(g.id,eventList);});
-  tools.append(taskBox,resourceBox,eventBox);card.append(main,chatForm,posts,tools);host.append(card);
-  loadPosts(g.id,posts);loadGroupTasks(g.id,taskList);loadGroupResources(g.id,resourceList);loadGroupEvents(g.id,eventList);
+  tools.append(taskBox,resourceBox,eventBox);card.append(main,enter,tools);host.append(card);
+  loadGroupTasks(g.id,taskList);loadGroupResources(g.id,resourceList);loadGroupEvents(g.id,eventList);
  });
 }
-async function loadPosts(id,host){const {data,error}=await db.from("study_group_posts").select("id,user_id,message,created_at").eq("group_id",id).order("created_at",{ascending:false}).limit(30);host.replaceChildren();if(error){host.append(el("p","item-meta","Posts unavailable: "+error.message));return;}if(!data?.length)host.append(el("p","item-meta","No messages yet."));const names=await c3Profiles((data||[]).map(p=>p.user_id).filter(Boolean)).catch(()=>[]),byId=new Map(names.map(p=>[p.user_id,p]));(data||[]).forEach(p=>{const row=el("div","group-post"),meta=el("div","item-meta",(p.user_id===currentUser.id?"You":byId.get(p.user_id)?.display_name||"Group member")+" · "+new Date(p.created_at).toLocaleString()),body=el("div","community-message-body",p.message),report=el("button","icon-button","Report");report.addEventListener("click",()=>c3Report("group_post",p.id));row.append(meta,body,report);host.append(row);});}
+async function loadGroupChatMessages(groupId,host){
+ if(!host||!activeStudyGroup||activeStudyGroup.id!==groupId)return;
+ const wasNearBottom=host.scrollHeight-host.scrollTop-host.clientHeight<100;
+ const {data,error}=await db.from("study_group_posts").select("id,user_id,message,created_at").eq("group_id",groupId).order("created_at",{ascending:true}).limit(100);
+ host.replaceChildren();
+ if(error){host.append(el("p","item-meta","Group chat unavailable: "+error.message));return;}
+ const rows=data||[],profiles=await c3Profiles(rows.map(m=>m.user_id).filter(Boolean)).catch(()=>[]),byId=new Map(profiles.map(p=>[p.user_id,p]));
+ if(!rows.length)host.append(el("p","empty-state","No messages yet. Start the group conversation."));
+ rows.forEach(m=>{
+  const profile=byId.get(m.user_id),row=el("article","community-message"+(m.user_id===currentUser.id?" mine":""));
+  const header=el("div","community-message-header");
+  header.append(el("span","community-username","@"+(profile?.username||"student")));
+  header.append(el("span","community-display-name",profile?.display_name||(m.user_id===currentUser.id?"You":"StudyHub student")));
+  header.append(el("time","community-message-time",new Date(m.created_at).toLocaleString()));
+  row.append(header,el("div","community-message-body",m.message));
+  const actions=el("div","community-message-actions"),report=el("button","icon-button","Report");
+  report.type="button";report.addEventListener("click",()=>c3Report("group_post",m.id));actions.append(report);
+  if(m.user_id===currentUser.id){const remove=el("button","icon-button","Delete");remove.type="button";remove.addEventListener("click",async()=>{if(!confirm("Delete this group message?"))return;const {error}=await db.from("study_group_posts").delete().eq("id",m.id).eq("user_id",currentUser.id);if(error)notify(error.message);else await loadGroupChatMessages(groupId,host);});actions.append(remove);}
+  row.append(actions);host.append(row);
+ });
+ if(wasNearBottom||rows.length===1)host.scrollTop=host.scrollHeight;
+}
+async function openStudyGroupChat(group){
+ activeStudyGroup=group;
+ const list=$("group-list"),parent=list.parentElement;
+ $("group-create-form").hidden=true;$("group-join-form").hidden=true;list.hidden=true;
+ const old=$("study-group-chat-screen");if(old)old.remove();
+ const screen=el("section","community-chat-screen group-chat-screen");screen.id="study-group-chat-screen";
+ const header=el("header","community-chat-topbar"),back=el("button","community-back-button","←");back.type="button";back.setAttribute("aria-label","Back to study groups");
+ const avatar=el("div","community-chat-avatar","◎"),copy=el("div","community-chat-topcopy"),title=el("strong","",group.name),status=el("span","","Connecting…");
+ copy.append(title,status);header.append(back,avatar,copy,el("span","community-chat-online-dot",""));
+ const subtitle=el("div","community-chat-subtitle","Private group space · Messages are visible to group members");
+ const feed=el("div","community-chat community-public-feed");feed.id="study-group-chat-messages";feed.setAttribute("aria-live","polite");
+ const form=el("form","community-chat-composer"),label=el("label","community-chat-sr-label","Your group message"),input=el("textarea");input.id="study-group-chat-text";input.rows=1;input.maxLength=2000;input.placeholder="Message this group…";input.required=true;label.htmlFor=input.id;
+ const send=el("button","community-send-button","➤");send.type="submit";send.setAttribute("aria-label","Send group message");form.append(label,input,send);
+ const safety=el("p","community-chat-safety-note","Keep the conversation focused on learning. Don't share private information.");
+ screen.append(header,subtitle,feed,form,safety);parent.append(screen);
+ back.addEventListener("click",()=>closeStudyGroupChat());
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const message=input.value.trim();if(!message||!activeStudyGroup||activeStudyGroup.id!==group.id)return;
+  send.disabled=true;
+  const {error}=await db.from("study_group_posts").insert({group_id:group.id,user_id:currentUser.id,message});
+  send.disabled=false;if(error){notify(error.message);return;}input.value="";await loadGroupChatMessages(group.id,feed);input.focus();
+ });
+ await loadGroupChatMessages(group.id,feed);
+ if(studyGroupChatChannel)await db.removeChannel(studyGroupChatChannel);
+ studyGroupChatChannel=db.channel("study-group-chat-"+group.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"study_group_posts",filter:"group_id=eq."+group.id},()=>loadGroupChatMessages(group.id,feed).catch(()=>{status.textContent="Refresh to see new messages";}))
+  .subscribe(state=>{status.textContent=state==="SUBSCRIBED"?"Live group chat":"Connecting…";});
+ input.focus({preventScroll:true});
+}
+async function closeStudyGroupChat(){
+ activeStudyGroup=null;
+ if(studyGroupChatChannel){await db.removeChannel(studyGroupChatChannel);studyGroupChatChannel=null;}
+ const screen=$("study-group-chat-screen");if(screen)screen.remove();
+ $("group-create-form").hidden=false;$("group-join-form").hidden=false;$("group-list").hidden=false;
+}
 async function loadGroupTasks(groupId,host){const {data,error}=await db.from("study_group_tasks").select("id,title,details,due_date,completed,created_by").eq("group_id",groupId).order("created_at",{ascending:false});host.replaceChildren();if(error){host.append(el("p","item-meta","Tasks unavailable: "+error.message));return;}if(!data?.length){host.append(el("p","item-meta","No shared tasks yet."));return;}data.forEach(t=>{const row=el("div","item"+(t.completed?" done":"")),check=el("input","check-button"),main=el("div","item-main"),remove=el("button","icon-button","Delete");check.type="checkbox";check.checked=t.completed;check.setAttribute("aria-label","Mark task complete");check.addEventListener("change",async()=>{check.disabled=true;const {error}=await db.from("study_group_tasks").update({completed:check.checked}).eq("id",t.id);if(error){check.checked=!check.checked;notify(error.message);}else await loadGroupTasks(groupId,host);check.disabled=false;});main.append(el("div","item-title",t.title),el("div","item-meta",[t.details,t.due_date?"Due "+new Date(t.due_date+"T00:00:00").toLocaleDateString():""].filter(Boolean).join(" · ")));row.append(check,main);if(t.created_by===currentUser.id){remove.addEventListener("click",async()=>{const {error}=await db.from("study_group_tasks").delete().eq("id",t.id);if(error)notify(error.message);else await loadGroupTasks(groupId,host);});row.append(remove);}host.append(row);});}
 async function loadGroupResources(groupId,host){const {data,error}=await db.from("study_group_resources").select("id,title,url,subject,shared_by,created_at").eq("group_id",groupId).order("created_at",{ascending:false});host.replaceChildren();if(error){host.append(el("p","item-meta","Resources unavailable: "+error.message));return;}if(!data?.length){host.append(el("p","item-meta","No resources shared yet."));return;}data.forEach(r=>{const row=el("div","item"),main=el("div","item-main");let safeUrl=null;try{const parsed=new URL(r.url);if(parsed.protocol==="https:"||parsed.protocol==="http:")safeUrl=parsed.href;}catch{}if(safeUrl){const link=el("a","item-title",r.title);link.href=safeUrl;link.target="_blank";link.rel="noopener noreferrer";main.append(link);}else{main.append(el("div","item-title",r.title+" (link blocked: unsupported URL)"));}main.append(el("div","item-meta",r.subject||"Shared resource"));row.append(main);if(r.shared_by===currentUser.id){const remove=el("button","icon-button","Delete");remove.addEventListener("click",async()=>{const {error}=await db.from("study_group_resources").delete().eq("id",r.id);if(error)notify(error.message);else await loadGroupResources(groupId,host);});row.append(remove);}host.append(row);});}
 async function loadGroupEvents(groupId,host){const {data,error}=await db.from("study_group_events").select("id,title,details,starts_at,created_by").eq("group_id",groupId).order("starts_at",{ascending:true});host.replaceChildren();if(error){host.append(el("p","item-meta","Events unavailable: "+error.message));return;}if(!data?.length){host.append(el("p","item-meta","No events scheduled yet."));return;}data.forEach(v=>{const row=el("div","item"),main=el("div","item-main");main.append(el("div","item-title",v.title),el("div","item-meta",new Date(v.starts_at).toLocaleString()+" · "+v.details));row.append(main);if(v.created_by===currentUser.id){const remove=el("button","icon-button","Delete");remove.addEventListener("click",async()=>{const {error}=await db.from("study_group_events").delete().eq("id",v.id);if(error)notify(error.message);else await loadGroupEvents(groupId,host);});row.append(remove);}host.append(row);});}
@@ -576,7 +630,7 @@ function c3StartRealtime(){
   .on("postgres_changes",{event:"*",schema:"public",table:"study_friend_requests"},()=>{c3LoadFriends().catch(e=>notify(e.message));c3LoadNotifications().catch(()=>{});})
   .on("postgres_changes",{event:"*",schema:"public",table:"study_direct_messages"},()=>{if($("c3-dm-friend").value)c3LoadDirectMessages();c3LoadNotifications().catch(()=>{});})
   .on("postgres_changes",{event:"*",schema:"public",table:"study_community_notifications",filter:"user_id=eq."+currentUser.id},()=>c3LoadNotifications().catch(()=>{}))
-  .on("postgres_changes",{event:"*",schema:"public",table:"study_group_posts"},()=>{loadGroups().catch(e=>notify(e.message));c3LoadNotifications().catch(()=>{});})
+  .on("postgres_changes",{event:"*",schema:"public",table:"study_group_posts"},()=>{loadGroups().catch(e=>notify(e.message));if(activeStudyGroup){const feed=$("study-group-chat-messages");if(feed)loadGroupChatMessages(activeStudyGroup.id,feed).catch(()=>{});}c3LoadNotifications().catch(()=>{});})
   .on("postgres_changes",{event:"*",schema:"public",table:"study_live_room_messages"},()=>{if(c3ActiveRoom)c3LoadRoomMessages();c3LoadNotifications().catch(()=>{});})
   .subscribe(status=>{c3Status("c3-live-status",status==="SUBSCRIBED"?"Live community updates connected.":"Live updates: "+status+". You can still refresh or reopen the page.");});
  c3Channels.push(channel);
