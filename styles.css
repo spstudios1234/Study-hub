@@ -271,3 +271,23 @@ main{flex:1 1 auto;min-height:0;overflow:hidden;padding-top:12px;padding-bottom:
 #studyhub-tabs.tab-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row;overflow:visible!important;}
 #studyhub-tabs .tab-button{display:flex!important;align-items:center;justify-content:center;min-width:0;width:100%;white-space:normal;line-height:1.2;padding:8px 5px;}
 @media(min-width:761px){#studyhub-tabs.tab-nav{grid-template-columns:repeat(8,minmax(0,1fr))!important}}
+
+
+/* Compact profile drawer overlay in the requested navy-blue theme. */
+.profile-overlay{position:fixed!important;inset:0!important;z-index:10000!important;display:flex;justify-content:center;align-items:flex-start;padding:14px;overflow:auto;background:rgba(3,12,29,.58);backdrop-filter:blur(5px)}
+.profile-overlay.hidden{display:none!important}
+.profile-drawer{width:min(760px,100%);max-height:calc(100dvh - 28px);margin:0 auto;display:flex;flex-direction:column;overflow:hidden;border:1px solid #244b7c;border-radius:18px;background:linear-gradient(155deg,#071b3b,#102f59 60%,#123d76);color:#f3f7ff;box-shadow:0 22px 70px #02081788}
+.profile-drawer-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 19px;border-bottom:1px solid #ffffff20}
+.profile-drawer-header h2{margin:3px 0;color:#fff}
+.profile-drawer-header .eyebrow,.profile-drawer-header p{color:#b9d2f3;margin:3px 0}
+.profile-drawer-close{width:38px;height:38px;border:1px solid #5276a3;border-radius:11px;background:#173e6c;color:white;font-size:25px;line-height:1}
+.profile-drawer-content{padding:14px;overflow:auto;overscroll-behavior:contain}
+.profile-drawer-content .community-section,.profile-drawer-content .profile-gallery-panel{display:block!important;margin:0 0 13px;padding:15px;border:1px solid #315982;border-radius:14px;background:#0b2548!important;color:#edf5ff}
+.profile-drawer-content h3,.profile-drawer-content h4,.profile-drawer-content h2{color:#fff}
+.profile-drawer-content p,.profile-drawer-content .item-meta,.profile-drawer-content label{color:#c4d7ef}
+.profile-drawer-content input,.profile-drawer-content textarea,.profile-drawer-content select{background:#f8fbff;color:#172b45;border:1px solid #b8cce4}
+.profile-drawer-content .button{background:#245a96;color:#fff;border-color:#4a78ad}
+.profile-drawer-content .profile-gallery-card,.profile-drawer-content .item{background:#12365f;border-color:#315982;color:#f4f8ff}
+.profile-drawer-content .profile-gallery-panel{background:#0b2548!important}
+body.profile-drawer-open{overflow:hidden!important}
+@media(max-width:600px){.profile-overlay{padding:7px}.profile-drawer{max-height:calc(100dvh - 14px);border-radius:14px}.profile-drawer-content{padding:9px}.profile-drawer-header{padding:13px}}
