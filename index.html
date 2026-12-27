@@ -112,6 +112,22 @@
 <section class="panel feature-panel extended-panel community-v3-panel">
  <div class="panel-heading"><div><div class="eyebrow">COMMUNITY 3.0</div><h2>StudyHub Community</h2><p class="item-meta">Connect, collaborate and learn safely.</p></div><span class="panel-symbol">◎</span></div>
  <p class="community-safety">Use a study username, not your email or phone number. Keep your school, address, passwords and private contact details out of public posts. Private messages are available only between accepted friends.</p>
+
+ <section class="community-section community-chat-section">
+  <div class="community-chat-heading">
+   <div><h3>Community Chat</h3><p class="item-meta">A shared study chat for signed-in StudyHub students.</p></div>
+   <span class="community-chat-live" id="c3-public-chat-status">Connecting…</span>
+  </div>
+  <div id="c3-public-chat-messages" class="community-chat community-public-feed" aria-live="polite" aria-label="Community chat messages">
+   <p class="empty-state">Loading community messages…</p>
+  </div>
+  <form id="c3-public-chat-form" class="community-chat-composer">
+   <label for="c3-public-chat-text">Your message</label>
+   <textarea id="c3-public-chat-text" rows="2" maxlength="1000" placeholder="Share a study question or helpful idea…" required></textarea>
+   <div class="community-chat-compose-footer"><span class="item-meta">Up to 1,000 characters. Keep it study-related and don't share private details.</span><button class="button button-primary" type="submit">Send message</button></div>
+  </form>
+ </section>
+
  <section class="community-section">
   <h3>Student profile</h3>
   <form id="c3-profile-form" class="entry-form">
