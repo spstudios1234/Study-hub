@@ -814,3 +814,32 @@ refreshAll=async function(){
  await c3PreviousRefresh();
  try{await c3LoadAll();}catch(err){c3Status("c3-live-status","Community could not load: "+(err.message||"Try refreshing."));}
 };
+
+
+// Profile button: open a compact dark-blue account drawer over the current page.
+(function initProfileDrawer(){
+ const button=$("profile-btn"),overlay=$("profile-overlay"),content=$("profile-drawer-content");
+ if(!button||!overlay||!content)return;
+ const profileSection=$("c3-profile-form")?.closest(".community-section");
+ const friendsSection=$("c3-friend-form")?.closest(".community-section");
+ const gallerySection=$("profile-gallery-grid")?.closest("section.panel");
+ [profileSection,friendsSection,gallerySection].filter(Boolean).forEach(section=>content.append(section));
+ function updateTitle(){
+  const username=$("c3-username")?.value?.trim();
+  $("profile-drawer-username").textContent=username?"@"+username:"Set your username below";
+ }
+ function open(){
+  updateTitle();overlay.classList.remove("hidden");overlay.setAttribute("aria-hidden","false");
+  document.body.classList.add("profile-drawer-open");
+  if(currentUser)c3LoadAll().then(updateTitle).catch(err=>notify("Profile could not load: "+err.message));
+ }
+ function close(){
+  overlay.classList.add("hidden");overlay.setAttribute("aria-hidden","true");
+  document.body.classList.remove("profile-drawer-open");
+ }
+ button.addEventListener("click",open);
+ $("profile-drawer-close").addEventListener("click",close);
+ overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.classList.contains("hidden"))close();});
+ $("c3-profile-form")?.addEventListener("submit",()=>setTimeout(updateTitle,500));
+})();
