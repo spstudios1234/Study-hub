@@ -108,7 +108,95 @@
           <section class="panel feature-panel"><div class="panel-heading"><div><div class="eyebrow">ENGLISH + മലയാളം</div><h2>English–Malayalam dictionary</h2></div><span class="panel-symbol">അ</span></div><form id="ml-dictionary-form" class="entry-form"><input id="ml-word" maxlength="80" placeholder="Enter an English word" required><button class="button button-primary" type="submit">Translate to Malayalam</button></form><div id="ml-result" class="dictionary-result"><p class="empty-state">Malayalam meaning will appear here.</p></div></section>
           <section class="panel feature-panel"><div class="panel-heading"><div><div class="eyebrow">KERALA STATE SYLLABUS</div><h2>Kerala syllabus hub</h2></div><span class="panel-symbol">⌂</span></div><p class="item-meta">Class 9 learning resources and official textbook portals.</p><div class="resource-grid"><a class="resource-link" href="https://samagra.kite.kerala.gov.in/" target="_blank" rel="noopener noreferrer">Samagra digital resources ↗</a><a class="resource-link" href="https://scert.kerala.gov.in/" target="_blank" rel="noopener noreferrer">SCERT Kerala ↗</a><a class="resource-link" href="https://kite.kerala.gov.in/" target="_blank" rel="noopener noreferrer">KITE Kerala ↗</a></div></section>
           <section class="panel feature-panel"><div class="panel-heading"><div><div class="eyebrow">LEARN TOGETHER</div><h2>Study groups</h2></div><span class="panel-symbol">◎</span></div><form id="group-create-form" class="entry-form"><input id="group-name" maxlength="60" placeholder="New group name" required><button class="button button-primary" type="submit">Create group</button></form><form id="group-join-form" class="entry-form"><input id="group-code" maxlength="20" placeholder="Enter invite code" required><button class="button button-quiet" type="submit">Join with code</button></form><div id="group-list" class="item-list"></div></section>
-          <section class="panel feature-panel"><div class="panel-heading"><div><div class="eyebrow">YOUR ACHIEVEMENTS</div><h2>Badges & progress</h2></div><span class="panel-symbol">★</span></div><div class="progress-grid"><div><strong id="progress-tasks">0</strong><small>Tasks done</small></div><div><strong id="progress-quizzes">0</strong><small>Quizzes</small></div><div><strong id="progress-focus">0</strong><small>Focus minutes</small></div></div><div id="badge-list" class="badge-list"></div></section>
+          
+<section class="panel feature-panel extended-panel community-v3-panel">
+ <div class="panel-heading"><div><div class="eyebrow">COMMUNITY 3.0</div><h2>StudyHub Community</h2><p class="item-meta">Connect, collaborate and learn safely.</p></div><span class="panel-symbol">◎</span></div>
+ <p class="community-safety">Use a study username, not your email or phone number. Keep your school, address, passwords and private contact details out of public posts. Private messages are available only between accepted friends.</p>
+ <section class="community-section">
+  <h3>Student profile</h3>
+  <form id="c3-profile-form" class="entry-form">
+   <label>Username (3–20 letters, numbers or _)<input id="c3-username" maxlength="20" pattern="[a-z0-9_]{3,20}" required autocomplete="off"></label>
+   <label>Display name<input id="c3-display-name" maxlength="40" required></label>
+   <label>Class / learning level<input id="c3-class" maxlength="30" placeholder="e.g. Class 9"></label>
+   <label>Short bio (no contact details)<textarea id="c3-bio" maxlength="180" rows="2" placeholder="Subjects you enjoy or what you are learning"></textarea></label>
+   <button class="button button-primary" type="submit">Save profile</button>
+  </form>
+  <div id="c3-profile-status" class="item-meta"></div>
+ </section>
+ <section class="community-section">
+  <h3>Friends</h3>
+  <form id="c3-friend-form" class="entry-form"><label>Find a student by exact username<input id="c3-friend-username" maxlength="20" placeholder="study_username" required></label><button class="button button-primary" type="submit">Send friend request</button></form>
+  <h4>Friend requests</h4><div id="c3-requests" class="item-list"></div>
+  <h4>Your friends</h4><div id="c3-friends" class="item-list"></div>
+ </section>
+ <section class="community-section">
+  <h3>Private messages</h3>
+  <label>Choose a friend<select id="c3-dm-friend"><option value="">Accept a friend request first</option></select></label>
+  <div id="c3-dm-messages" class="community-chat" aria-live="polite"></div>
+  <form id="c3-dm-form" class="entry-form"><label>Message<input id="c3-dm-text" maxlength="2000" placeholder="Write a study-related message" required></label><button class="button button-primary" type="submit">Send private message</button></form>
+ </section>
+ <section class="community-section">
+  <h3>Live study rooms</h3>
+  <p class="item-meta">Text-based study rooms with shared chat; these are not video calls.</p>
+  <form id="c3-room-form" class="entry-form">
+   <label>Room title<input id="c3-room-title" maxlength="100" placeholder="e.g. Physics revision" required></label>
+   <label>Subject<input id="c3-room-subject" maxlength="60" placeholder="Science / Maths"></label>
+   <label>Room details<textarea id="c3-room-description" maxlength="500" rows="2" placeholder="What will you study?"></textarea></label>
+   <label>Start time (optional)<input id="c3-room-start" type="datetime-local"></label>
+   <button class="button button-primary" type="submit">Create study room</button>
+  </form>
+  <div id="c3-room-list" class="item-list"></div>
+  <div id="c3-room-active" class="community-room-active" hidden>
+   <h4 id="c3-room-active-title">Room chat</h4><div id="c3-room-messages" class="community-chat" aria-live="polite"></div>
+   <form id="c3-room-message-form" class="entry-form"><label>Room message<input id="c3-room-message" maxlength="1500" required placeholder="Share a study update"></label><button class="button button-primary" type="submit">Send to room</button></form>
+   <div class="form-row"><button id="c3-room-leave" class="button button-quiet" type="button">Leave room</button><button id="c3-room-close" class="button button-quiet" type="button" hidden>Close my room</button></div>
+  </div>
+ </section>
+ <section class="community-section">
+  <h3>Notifications <span id="c3-unread-count" class="community-count">0</span></h3>
+  <div id="c3-notifications" class="item-list"></div>
+ </section>
+ <section class="community-section">
+  <h3>Report a community concern</h3>
+  <p class="item-meta">Report inappropriate posts, messages, profiles or rooms. Reports are private to you and the moderation team.</p>
+  <form id="c3-report-form" class="entry-form">
+   <label>Content type<select id="c3-report-type"><option value="profile">Profile</option><option value="message">Private message</option><option value="room">Study room</option><option value="forum_post">Forum question</option><option value="group_post">Group message</option></select></label>
+   <label>Content ID<input id="c3-report-id" required placeholder="Use the Report button on content where available"></label>
+   <label>Reason<select id="c3-report-reason"><option>Inappropriate content</option><option>Bullying or harassment</option><option>Spam</option><option>Privacy concern</option><option>Other</option></select></label>
+   <label>Details (optional)<textarea id="c3-report-details" maxlength="1000" rows="2"></textarea></label>
+   <button class="button button-primary" type="submit">Submit private report</button>
+  </form>
+  <div id="c3-report-status" class="item-meta"></div>
+ </section>
+ <section class="community-section">
+  <h3>Verified teachers</h3>
+  <div id="c3-teacher-list" class="item-list"></div>
+  <details class="community-details"><summary>Teacher verification request (educators only)</summary>
+   <p class="item-meta">Requests are reviewed manually. Do not upload identity documents or enter personal contact details here.</p>
+   <form id="c3-teacher-form" class="entry-form">
+    <label>Professional display name<input id="c3-teacher-name" maxlength="80" required></label>
+    <label>School / organisation name<input id="c3-teacher-school" maxlength="120" required></label>
+    <label>Subject<input id="c3-teacher-subject" maxlength="60"></label>
+    <label>Additional note<textarea id="c3-teacher-note" maxlength="1000" rows="2"></textarea></label>
+    <button class="button button-primary" type="submit">Request verification</button>
+   </form>
+   <div id="c3-teacher-status" class="item-meta"></div>
+  </details>
+ </section>
+ <section class="community-section">
+  <h3>AI study assistant</h3>
+  <p class="item-meta">Build a useful study prompt to use with your chosen AI assistant. No AI provider key is stored in this website.</p>
+  <form id="c3-ai-form" class="entry-form">
+   <label>Topic<input id="c3-ai-topic" maxlength="160" required placeholder="e.g. Motion and force"></label>
+   <label>What do you need?<select id="c3-ai-mode"><option value="explain">Explain simply</option><option value="quiz">Quiz me</option><option value="revision">Make a revision plan</option><option value="examples">Give worked examples</option><option value="malayalam">Explain in Malayalam</option></select></label>
+   <button class="button button-primary" type="submit">Build study prompt</button>
+  </form>
+  <div id="c3-ai-output" class="item-list"></div>
+ </section>
+ <div id="c3-live-status" class="item-meta" role="status">Community updates connect after sign-in.</div>
+</section>
+
+<section class="panel feature-panel"><div class="panel-heading"><div><div class="eyebrow">YOUR ACHIEVEMENTS</div><h2>Badges & progress</h2></div><span class="panel-symbol">★</span></div><div class="progress-grid"><div><strong id="progress-tasks">0</strong><small>Tasks done</small></div><div><strong id="progress-quizzes">0</strong><small>Quizzes</small></div><div><strong id="progress-focus">0</strong><small>Focus minutes</small></div></div><div id="badge-list" class="badge-list"></div></section>
 
         
 <section class="panel feature-panel extended-panel">
