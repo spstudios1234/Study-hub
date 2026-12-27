@@ -136,3 +136,11 @@
 @media(max-width:520px){.community-lobby-card{padding:17px;gap:11px}.community-lobby-icon{width:48px;height:48px}.community-lobby-copy h3{font-size:19px}.community-chat-screen .community-public-feed{height:55vh;min-height:280px;padding:12px 9px}.community-chat-screen .community-message{width:92%}.community-chat-compose-footer{align-items:stretch}}
 
 .community-lobby-card{grid-column:1/-1}
+
+/* Study groups use the same dedicated live-chat experience as the public community */
+.group-enter-button{width:100%;min-height:46px}
+.group-chat-screen{margin-top:14px}
+.group-chat-screen .community-public-feed{height:min(58vh,560px);min-height:280px}
+.group-chat-screen .community-chat-composer{display:flex;align-items:flex-end;gap:9px}
+.group-chat-screen .community-chat-composer textarea{flex:1;min-width:0}
+#group-list[hidden],#group-create-form[hidden],#group-join-form[hidden]{display:none!important}
