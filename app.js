@@ -284,7 +284,7 @@ function renderStudyReport(){const now=new Date(),weekAgo=new Date(now.getFullYe
 $("leaderboard-form").addEventListener("submit",async e=>{e.preventDefault();const points=tasks.filter(t=>t.completed).length*10;const {error}=await db.from("study_public_scores").upsert({user_id:currentUser.id,display_name:$("leaderboard-name").value.trim()||"Student",points,opt_in:$("leaderboard-optin").checked,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error){notify(error.message);return;}await loadExtendedFeatures();notify("Leaderboard preference saved.");});
 $("challenge-form").addEventListener("submit",async e=>{e.preventDefault();const group_id=$("challenge-group").value;if(!group_id){notify("Create or join a group first.");return;}const {error}=await db.from("study_group_challenges").insert({group_id,created_by:currentUser.id,title:$("challenge-title").value.trim(),goal:Number($("challenge-goal").value)||1,target_date:$("challenge-date").value||null});if(error){notify(error.message);return;}e.target.reset();await loadExtendedFeatures();notify("Group challenge created.");});
 $("forum-form").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("study_forum_posts").insert({user_id:currentUser.id,subject:$("forum-subject").value.trim(),title:$("forum-title").value.trim(),body:$("forum-body").value.trim()});if(error){notify(error.message);return;}e.target.reset();await loadExtendedFeatures();notify("Question posted.");});
-$("assignment-form").addEventListener("submit",async e=>{e.preventDefault();const check=await db.from("study_verified_teachers").select("user_id").eq("user_id",currentUser.id).maybeSingle();if(check.error){notify(check.error.message);return;}if(!check.data){notify("Only verified teacher accounts can publish assignments. Use the verification request form if you are an educator.");return;}const {error}=await db.from("study_assignments").insert({created_by:currentUser.id,title:$("assignment-title").value.trim(),subject:$("assignment-subject").value.trim(),description:$("assignment-description").value.trim(),due_date:$("assignment-due").value||null});if(error){notify(error.message);return;}e.target.reset();await loadExtendedFeatures();notify("Assignment published.");});
+$("assignment-form").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("study_assignments").insert({created_by:currentUser.id,title:$("assignment-title").value.trim(),subject:$("assignment-subject").value.trim(),description:$("assignment-description").value.trim(),due_date:$("assignment-due").value||null});if(error){notify(error.message);return;}e.target.reset();await loadExtendedFeatures();notify("Assignment published.");});
 const originalRefreshAll=refreshAll;
 refreshAll=async function(){await originalRefreshAll();try{window._focusRows=await getRows("study_focus_sessions","completed_at");await loadExtendedFeatures();}catch(err){notify("Some new study tools could not load: "+err.message);}};
 const originalRenderFlashcards=renderFlashcards;
@@ -623,17 +623,6 @@ async function c3LoadNotifications(){
   host.append(row);
  });
 }
-async function c3LoadTeachers(){
- const [teachers,requests]=await Promise.all([
-  db.from("study_verified_teachers").select("user_id,display_name,subject,verified_at").order("display_name"),
-  db.from("study_teacher_verification_requests").select("status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(1)
- ]);
- if(teachers.error)throw teachers.error;if(requests.error)throw requests.error;
- const host=$("c3-teacher-list");host.replaceChildren();
- if(!teachers.data?.length)host.append(el("p","empty-state","No teacher accounts have been verified yet."));
- (teachers.data||[]).forEach(t=>{const row=el("div","item"),main=el("div","item-main");main.append(el("div","item-title","✓ "+t.display_name),el("div","item-meta",t.subject||"Verified educator"));row.append(main);host.append(row);});
- if(requests.data?.length)c3Status("c3-teacher-status","Your latest request status: "+requests.data[0].status+".");
-}
 async function c3LoadRooms(){
  const [rooms,members]=await Promise.all([
   db.from("study_live_rooms").select("id,host_id,title,subject,description,starts_at,status,created_at").order("created_at",{ascending:false}).limit(40),
@@ -677,7 +666,7 @@ async function c3LoadRoomMessages(){
 }
 async function c3LoadAll(){
  if(!currentUser)return;
- await Promise.all([c3LoadProfile(),c3LoadFriends(),c3LoadPublicChat(),c3LoadNotifications(),c3LoadTeachers(),c3LoadRooms()]);
+ await Promise.all([c3LoadProfile(),c3LoadFriends(),c3LoadPublicChat(),c3LoadNotifications(),c3LoadRooms()]);
  await c3LoadDirectMessages();
  c3StartRealtime();
 }
@@ -786,12 +775,6 @@ $("c3-report-form").addEventListener("submit",async e=>{
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(raw)){notify("Enter a valid content ID. Use a Report button when available.");return;}
  const {error}=await db.from("study_community_reports").insert({reporter_id:currentUser.id,target_type:$("c3-report-type").value,target_id:raw,reason:$("c3-report-reason").value,details:$("c3-report-details").value.trim()});
  if(error){notify(error.message);return;}e.target.reset();c3Status("c3-report-status","Report submitted privately. Thank you.");notify("Report submitted.");
-});
-$("c3-teacher-form").addEventListener("submit",async e=>{
- e.preventDefault();const {data:existing}=await db.from("study_teacher_verification_requests").select("id,status").eq("user_id",currentUser.id).eq("status","pending").limit(1);
- if(existing?.length){notify("You already have a pending verification request.");return;}
- const {error}=await db.from("study_teacher_verification_requests").insert({user_id:currentUser.id,display_name:$("c3-teacher-name").value.trim(),school_name:$("c3-teacher-school").value.trim(),subject:$("c3-teacher-subject").value.trim(),note:$("c3-teacher-note").value.trim()});
- if(error){notify(error.message);return;}e.target.reset();notify("Verification request submitted for manual review.");await c3LoadTeachers();
 });
 $("c3-ai-form").addEventListener("submit",e=>{
  e.preventDefault();const topic=$("c3-ai-topic").value.trim(),mode=$("c3-ai-mode").value;
