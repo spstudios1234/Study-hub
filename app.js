@@ -180,7 +180,44 @@ $("resource-form").addEventListener("submit",async e=>{e.preventDefault();const 
 $("goal-form").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("study_goals").insert({user_id:currentUser.id,title:$("goal-title").value.trim(),target_date:$("goal-date").value||null});if(error){notify(error.message);return;}e.target.reset();await loadExtraFeatures();notify("Study goal saved.");});
 $("offline-check").addEventListener("click",async()=>{const status=$("offline-status");if(!("serviceWorker" in navigator)){status.textContent="Offline caching is not supported in this browser.";return;}try{const reg=await navigator.serviceWorker.register("./sw.js");status.textContent="Offline app shell cached when this page is online. Your Supabase data still needs internet to sync.";notify("Offline support is ready.");}catch(err){status.textContent="Could not enable offline cache: "+err.message;}});
 $("doubt-history-list").addEventListener("click",e=>{const target=e.target.closest("[data-copy-prompt]");if(target)navigator.clipboard?.writeText(target.dataset.copyPrompt);});
-function renderDailyChallenge(){const bank=[["What is the SI unit of force?",["Newton","Joule","Watt"],0],["What is 9 × 7?",["56","63","72"],1],["Which gas do plants absorb?",["Oxygen","Carbon dioxide","Nitrogen"],1],["How many degrees are in a right angle?",["45","90","180"],1]];const day=Math.floor(Date.now()/86400000),q=bank[day%bank.length],host=$("daily-challenge"),form=el("form","entry-form");host.replaceChildren(el("p","item-meta","Daily challenge • "+new Date().toLocaleDateString()));form.append(el("p","item-title",q[0]));q[1].forEach((v,n)=>{const l=el("label","quiz-option"),r=el("input");r.type="radio";r.name="daily";r.value=n;r.required=true;l.append(r,document.createTextNode(v));form.append(l);});const b=el("button","button button-primary","Check answer");b.type="submit";form.append(b);form.addEventListener("submit",e=>{e.preventDefault();const ok=Number(new FormData(form).get("daily"))===q[2];host.append(el("p","item-meta",ok?"Correct! Great work.":"Not quite. Review the topic and try tomorrow."));b.disabled=true;});host.append(form);}
+function renderDailyChallenge(){
+ const bank=[
+  ["What is the SI unit of force?",["Newton","Joule","Watt"],0],
+  ["What is 9 × 7?",["56","63","72"],1],
+  ["Which gas do plants absorb?",["Oxygen","Carbon dioxide","Nitrogen"],1],
+  ["How many degrees are in a right angle?",["45","90","180"],1]
+ ];
+ const day=Math.floor(Date.now()/86400000),q=bank[day%bank.length],host=$("daily-challenge");
+ if(!host)return;
+ const form=el("form","entry-form");
+ const result=el("p","item-meta","");
+ result.setAttribute("role","status");
+ result.setAttribute("aria-live","polite");
+ host.replaceChildren(el("p","item-meta","Daily challenge • "+new Date().toLocaleDateString()));
+ form.append(el("p","item-title",q[0]));
+ q[1].forEach((v,n)=>{
+  const label=el("label","quiz-option"),radio=el("input");
+  radio.type="radio";radio.name="daily";radio.value=String(n);
+  label.append(radio,document.createTextNode(v));form.append(label);
+ });
+ const button=el("button","button button-primary","Check answer");
+ button.type="button";
+ button.addEventListener("click",()=>{
+  const selected=form.querySelector('input[name="daily"]:checked');
+  if(!selected){result.textContent="Please select an answer first.";result.className="item-meta error";return;}
+  const correct=Number(selected.value)===q[2];
+  result.className="item-meta "+(correct?"success":"error");
+  result.textContent=correct
+   ?"Correct! Great work."
+   :"Not quite. Correct answer: "+q[1][q[2]]+". Review it and try the next daily challenge.";
+  form.querySelectorAll('input[name="daily"]').forEach(input=>input.disabled=true);
+  button.disabled=true;
+  button.textContent="Answer checked";
+ });
+ form.addEventListener("submit",event=>{event.preventDefault();button.click();});
+ form.append(button,result);
+ host.append(form);
+}
 const originalRefreshAllMore=refreshAll;
 refreshAll=async function(){await originalRefreshAllMore();try{await loadExtraFeatures();renderDailyChallenge();}catch(err){notify("Some extra tools could not load: "+err.message);}};
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
