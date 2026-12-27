@@ -106,6 +106,27 @@ const $=id=>document.getElementById(id);
     if(!matches.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent="No matching StudyHub tools. Try another word.";tiles.append(empty);}
   });
   back.addEventListener("click",()=>showDirectory(activeTab));
+  const resourcePanel=panels.find(p=>p.dataset.tab==="resources"&&/resources/i.test(titleOf(p)));
+  if(resourcePanel){
+    const resourceData=[["📚","Samagra Plus","Kerala syllabus textbooks, digital lessons, videos, activities and quizzes.","https://samagra.kite.kerala.gov.in/"],["🏫","SCERT Kerala","Official Kerala curriculum information and school textbook resources.","https://scert.kerala.gov.in/"],["💻","KITE Kerala","Kerala's education technology initiatives and digital learning services.","https://kite.kerala.gov.in/"],["🎓","DIKSHA","School lessons, videos and QR-code-linked textbook learning materials.","https://diksha.gov.in/"],["📖","ePathshala","Free digital textbooks and audio-visual learning materials.","https://epathshala.nic.in/"],["➗","Khan Academy","Free lessons and practice activities, especially for Maths and Science.","https://www.khanacademy.org/"],["📘","NCERT eResources","Digital educational resources and learning materials from NCERT.","https://ncert.nic.in/eresources.php?ln=en"],["🌍","NROER","Open educational resources including videos, documents and interactive content.","https://nroer.gov.in/"],["📺","SWAYAM PRABHA","Educational programmes and recorded learning content through channels.","https://www.swayamprabha.gov.in/"]];
+    const grid=resourcePanel.querySelector("#resource-icon-grid");
+    const detail=resourcePanel.querySelector("#resource-detail");
+    const backResource=resourcePanel.querySelector("#resource-back");
+    resourcePanel.addEventListener("click",event=>{
+      const card=event.target.closest("button[data-resource]");
+      if(card&&grid&&detail){
+        const item=resourceData[Number(card.dataset.resource)];
+        if(!item)return;
+        resourcePanel.querySelector("#resource-detail-icon").textContent=item[0];
+        resourcePanel.querySelector("#resource-detail-title").textContent=item[1];
+        resourcePanel.querySelector("#resource-detail-description").textContent=item[2];
+        const link=resourcePanel.querySelector("#resource-detail-link");
+        link.href=item[3];
+        grid.hidden=true;detail.hidden=false;
+      }
+      if(event.target.closest("#resource-back")&&grid&&detail){detail.hidden=true;grid.hidden=false;}
+    });
+  }
   // Capture tab taps before any other page handlers; works for mouse and touch.
   nav.addEventListener("click",event=>{
     const button=event.target.closest("button[data-tab]");
