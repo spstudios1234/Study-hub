@@ -564,6 +564,19 @@ $("c3-friend-form").addEventListener("submit",async e=>{
  e.target.reset();notify("Friend request sent to @"+person.username+".");await c3LoadFriends();
 });
 
+
+$("c3-enter-community").addEventListener("click",()=>{
+ $("c3-community-chat-screen").hidden=false;
+ document.querySelectorAll(".community-lobby-extra,.community-lobby-card").forEach(node=>node.hidden=true);
+ window.scrollTo({top:0,behavior:"smooth"});
+ $("c3-public-chat-text").focus({preventScroll:true});
+});
+$("c3-community-back").addEventListener("click",()=>{
+ $("c3-community-chat-screen").hidden=true;
+ document.querySelectorAll(".community-lobby-extra,.community-lobby-card").forEach(node=>node.hidden=false);
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+
 $("c3-public-chat-form").addEventListener("submit",async e=>{
  e.preventDefault();
  const body=$("c3-public-chat-text").value.trim();
