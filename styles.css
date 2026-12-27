@@ -233,3 +233,6 @@ main{flex:1 1 auto;min-height:0;overflow:hidden;padding-top:12px;padding-bottom:
  #app-view .section-tile-title{font-size:12px}
  #app-view .section-tile-meta{font-size:9px}
 }
+
+/* Required utility: toggle login and app screens correctly. */
+.hidden{display:none!important}
