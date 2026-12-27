@@ -72,7 +72,7 @@ const $=id=>document.getElementById(id);
     window.scrollTo({top:0,behavior:"auto"});
   }
   function openPanel(panel){
-    directory.hidden=true;pageBar.hidden=false;pageName.textContent=titleOf(panel);
+    directory.hidden=true;pageBar.hidden=false;pageBar.classList.toggle("profile-gallery-pagebar",panel.classList.contains("profile-gallery-panel"));pageName.textContent=titleOf(panel);
     panels.forEach(p=>p.classList.toggle("tab-hidden",p!==panel));
     if(heading)heading.classList.add("tab-hidden");if(stats)stats.classList.add("tab-hidden");
     window.scrollTo({top:0,behavior:"auto"});
