@@ -220,8 +220,8 @@ function renderDailyChallenge(){
 }
 const originalRefreshAllMore=refreshAll;
 refreshAll=async function(){
- await originalRefreshAllMore();
  renderDailyChallenge();
+ await originalRefreshAllMore();
  loadExtraFeatures().catch(err=>notify("Some extra tools could not load: "+err.message));
 };
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
