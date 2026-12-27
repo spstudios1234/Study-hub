@@ -149,3 +149,50 @@ input:focus,textarea:focus,select:focus{background:#fff;border-color:#5487ee;box
  .community-chat-screen .community-public-feed{background-size:16px 16px}
 }
 @media(prefers-reduced-motion:reduce){.panel,.stat-card,.button{transition:none!important}}
+
+
+/* Compact section hub: category tabs + one section page at a time */
+#studyhub-tabs.tab-nav{
+  display:flex; flex-wrap:wrap; gap:8px; padding:10px;
+  background:linear-gradient(120deg,#172f58,#234f8d 58%,#167b78);
+  border:1px solid #234f8d; border-radius:16px;
+  box-shadow:0 10px 26px #17375a24;
+}
+#studyhub-tabs .tab-button{
+  flex:1 1 105px; min-width:0; color:#eaf2ff;
+  background:#ffffff16; border:1px solid #ffffff26;
+  border-radius:11px; font-weight:700;
+}
+#studyhub-tabs .tab-button:hover{background:#ffffff2b;color:#fff;border-color:#ffffff60}
+#studyhub-tabs .tab-button.active{
+  background:#fff;color:#1d4e89;border-color:#fff;
+  box-shadow:0 5px 15px #061b3a35;
+}
+.section-directory{margin:18px 0 26px}
+.directory-title{margin:0 0 6px;color:#172f58;font-size:clamp(22px,3vw,29px);font-weight:800;letter-spacing:-.7px}
+.directory-description{margin:0 0 17px;color:#718198;font-size:14px}
+.section-tile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.section-tile{
+ display:flex;align-items:center;gap:13px;width:100%;min-height:82px;
+ padding:15px;text-align:left;background:#fff;border:1px solid #e0e8f2;
+ border-radius:16px;box-shadow:0 5px 16px #203c640b;color:#1d2d45;
+ cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.section-tile:hover{transform:translateY(-2px);border-color:#9bb9f2;box-shadow:0 10px 22px #203c6414}
+.section-tile-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:13px;background:#edf3ff;color:#2863da;font-size:21px}
+.section-tile-title{display:block;font-weight:800;font-size:14px;line-height:1.3}
+.section-tile-meta{display:block;margin-top:4px;color:#8795a8;font-size:11px}
+.section-page-bar{display:flex;align-items:center;gap:12px;margin:17px 0 14px;padding:10px 12px;background:#eef4ff;border:1px solid #d8e5fb;border-radius:14px}
+.section-back-button{flex:0 0 auto;border:0;border-radius:10px;padding:10px 13px;background:#245fd8;color:#fff;font-weight:750;cursor:pointer}
+.section-back-button:hover{background:#194db8}
+.section-page-title{margin:0;color:#1d355b;font-size:16px;font-weight:800}
+#app-view .section-page-active{display:block}
+#app-view .section-page-active.tab-hidden{display:block!important}
+@media(max-width:900px){.section-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ .section-tile-grid{grid-template-columns:1fr;gap:9px}
+ .section-tile{min-height:70px;padding:12px}
+ #studyhub-tabs.tab-nav{gap:6px;padding:8px}
+ #studyhub-tabs .tab-button{flex:1 1 29%;font-size:11px;min-height:42px}
+ .section-page-bar{align-items:flex-start}
+}
