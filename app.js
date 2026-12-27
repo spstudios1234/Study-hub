@@ -111,7 +111,10 @@ const $=id=>document.getElementById(id);
     const button=event.target.closest("button[data-tab]");
     if(!button||!nav.contains(button))return;
     event.preventDefault();
-    showDirectory(button.dataset.tab);
+    if(button.dataset.tab==="resources"){
+      const resourcePanel=panels.find(p=>p.dataset.tab==="resources"&&/kerala syllabus hub/i.test(titleOf(p)));
+      if(resourcePanel)openPanel(resourcePanel);else showDirectory("resources");
+    }else showDirectory(button.dataset.tab);
   },true);
   buttons.forEach(button=>{
     button.setAttribute("role","tab");
