@@ -200,12 +200,42 @@ const alphabetSets={
  urdu:{name:"اردو حروفِ تہجی",letters:"ا ب پ ت ٹ ث ج چ ح خ د ڈ ذ ر ڑ ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن ں و ہ ھ ء ی ے".split(" ")},
  sanskrit:{name:"संस्कृत वर्णमाला",letters:"अ आ इ ई उ ऊ ऋ ॠ ऌ ए ऐ ओ औ अं अः क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह".split(" ")}
 };
+const alphabetWords={
+ english:{
+ A:["Apple","Ant","Airplane"],B:["Ball","Book","Bird"],C:["Cat","Car","Cake"],D:["Dog","Door","Duck"],E:["Elephant","Egg","Earth"],F:["Fish","Flower","Fan"],G:["Goat","Garden","Grapes"],H:["House","Hat","Horse"],I:["Ice","Ink","Island"],J:["Jug","Jam","Jelly"],K:["Kite","King","Key"],L:["Lion","Leaf","Lamp"],M:["Mango","Moon","Monkey"],N:["Nest","Nose","Nurse"],O:["Orange","Owl","Ocean"],P:["Parrot","Pen","Pencil"],Q:["Queen"," क्विल","Question"],R:["Rabbit","Rose","River"],S:["Sun","Star","School"],T:["Tiger","Tree","Train"],U:["Umbrella","Unicorn","Uniform"],V:["Van","Violin","Village"],W:["Water","Watch","Whale"],X:["Xylophone","X-ray"],Y:["Yak","Yellow","Yarn"],Z:["Zebra","Zero","Zoo"]
+ },
+ malayalam:{
+ "അ":["അമ്മ","അച്ഛൻ","അരി"],"ആ":["ആന","ആകാശം","ആട്"],"ഇ":["ഇല","ഇടി","ഇഞ്ചി"],"ഈ":["ഈച്ച","ഈണം"],"ഉ":["ഉപ്പ്","ഉറുമ്പ്","ഉടുപ്പ്"],"ഊ":["ഊഞ്ഞാൽ","ഊണ്"],"എ":["എലി","എണ്ണ"],"ഏ":["ഏണി","ഏലം"],"ഐ":["ഐക്യം"],"ഒ":["ഒട്ടകം","ഒല"],"ഓ":["ഓണം","ഓല"],"ഔ":["ഔഷധം"],"ക":["കാക്ക","കലം","കുടം"],"ഖ":["ഖനി"],"ഗ":["ഗാനം","ഗജം"],"ച":["ചക്ക","ചന്ദ്രൻ","ചെടി"],"ജ":["ജലം","ജാലകം"],"ട":["ടയർ"],"ത":["താമര","തത്ത","തേൻ"],"ദ":["ദിവസം","ദീപം"],"ന":["നരി","നദി","നക്ഷത്രം"],"പ":["പൂവ്","പഴം","പട്ടം"],"ബ":["ബലൂൺ","ബസ്"],"മ":["മരം","മയിൽ","മഴ"],"യ":["യാത്ര"],"ര":["രാജാവ്","രഥം"],"ല":["ലഡ്ഡു"],"വ":["വീട്","വാഴ","വെള്ളം"],"ശ":["ശലഭം"],"സ":["സിംഹം","സൂര്യൻ"],"ഹ":["ഹംസം"]
+ },
+ hindi:{"अ":["अनार","अनाज"],"आ":["आम","आकाश"],"इ":["इमली"],"ई":["ईंट"],"उ":["उल्लू"],"क":["कमल","किताब"],"ख":["खरगोश"],"ग":["गमला","गाय"],"च":["चम्मच","चाँद"],"ज":["जहाज"],"त":["तरबूज"],"द":["दवा"],"न":["नल"],"प":["पतंग","पानी"],"म":["मछली","मोर"],"र":["रथ"],"स":["सूरज","सेब"]},
+ tamil:{"அ":["அம்மா","அணில்"],"ஆ":["ஆடு","ஆமை"],"இ":["இலை"],"ஈ":["ஈ"],"உ":["உப்பு"],"எ":["எலி"],"ஏ":["ஏணி"],"க":["கடல்","கனி"],"ச":["சங்கு","சிங்கம்"],"த":["தாமரை"],"ந":["நரி"],"ப":["பல்","பூ"],"ம":["மரம்","மலர்"],"வ":["வானம்","வீடு"]},
+ telugu:{"అ":["అమ్మ","అరటి"],"ఆ":["ఆవు","ఆకాశం"],"ఇ":["ఇల్లు"],"ఉ":["ఉడుత"],"క":["కలము","కుక్క"],"గ":["గది"],"చ":["చేప"],"త":["తల"],"ప":["పండు"],"మ":["మామిడి"]},
+ kannada:{"ಅ":["ಅಮ್ಮ","ಅಕ್ಕ"],"ಆ":["ಆನೆ","ಆಕಾಶ"],"ಇ":["ಇಲಿ"],"ಉ":["ಉಪ್ಪು"],"ಕ":["ಕಮಲ","ಕಾಯಿ"],"ಗ":["ಗಿಡ"],"ಚ":["ಚಂದ್ರ"],"ಮ":["ಮನೆ","ಮರ"]},
+ bengali:{"অ":["অজগর"],"আ":["আম"],"ই":["ইলিশ"],"উ":["উট"],"ক":["কলম","কমল"],"গ":["গরু"],"ম":["মাছ"],"ব":["বই"]},
+ arabic:{"ا":["أسد","أرنب"],"ب":["باب","بطة"],"ت":["تفاح"],"ث":["ثعلب"],"ج":["جمل"],"ح":["حصان"],"خ":["خبز"],"د":["دب"],"ر":["رمان"],"س":["سمك"],"م":["موز"],"ن":["نجم"]},
+ urdu:{"ا":["انار","آم"],"ب":["بکری"],"پ":["پانی"],"ت":["تتلی"],"ج":["جہاز"],"خ":["خرگوش"],"م":["مچھلی"],"ن":["نمک"]},
+ sanskrit:{"अ":["अग्निः","अश्वः"],"आ":["आकाशः"],"इ":["इन्दुः"],"उ":["उदकम्"],"क":["कमलम्","कपोतः"],"ग":["गजः"],"न":["नदी"],"प":["पुष्पम्"],"म":["माता"],"व":["वृक्षः"]}
+};
 function renderAlphabet(){
  const key=$("alphabet-language").value,set=alphabetSets[key],host=$("alphabet-grid");
- $("alphabet-language-name").textContent=set.name;
+ $("alphabet-language-name").textContent=set.name+" — tap a letter to see words";
  host.replaceChildren();
- set.letters.forEach((letter,index)=>{const cell=el("div","alphabet-letter",letter);cell.title=set.name+" · "+(index+1);host.append(cell);});
+ set.letters.forEach((letter,index)=>{
+  const cell=el("button","alphabet-letter",letter);cell.type="button";cell.dataset.letter=letter;cell.title="Show words beginning with "+letter;cell.setAttribute("aria-label","Show words beginning with "+letter);host.append(cell);
+ });
+ $("alphabet-words-title").textContent="Choose a letter";
+ $("alphabet-words-list").textContent="Words will appear here.";
 }
+$("alphabet-grid").addEventListener("click",e=>{
+ const cell=e.target.closest("button[data-letter]");if(!cell)return;
+ const letter=cell.dataset.letter,key=$("alphabet-language").value;
+ $("alphabet-words-title").textContent=letter+" — words";
+ const words=alphabetWords[key]?.[letter]||[];
+ const host=$("alphabet-words-list");host.replaceChildren();
+ if(!words.length){host.append(el("p","empty-state","Sample words for this letter are not added yet."));return;}
+ words.forEach(word=>host.append(el("div","alphabet-word",word)));
+ $("alphabet-grid").querySelectorAll(".alphabet-letter").forEach(x=>x.classList.toggle("selected",x===cell));
+});
 $("alphabet-language").addEventListener("change",renderAlphabet);
 renderAlphabet();
 $("dictionary-form").addEventListener("submit",async e=>{e.preventDefault();const word=$("dictionary-word").value.trim(),host=$("dictionary-result");host.textContent="Looking up…";try{const r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word)),d=await r.json();if(!r.ok||!Array.isArray(d))throw new Error(d.message||"No definition found.");host.replaceChildren(el("div","dictionary-word-title",d[0].word||word),el("div","dictionary-phonetic",d[0].phonetic||""));(d[0].meanings||[]).slice(0,4).forEach(m=>{const sec=el("div","dictionary-meaning");sec.append(el("strong","",m.partOfSpeech||"Meaning"));(m.definitions||[]).slice(0,3).forEach(x=>{sec.append(el("p","",x.definition||""));if(x.example)sec.append(el("p","dictionary-example","Example: "+x.example));});host.append(sec);});}catch(err){host.textContent=err.message||"Dictionary lookup failed."; }});
