@@ -291,3 +291,11 @@ main{flex:1 1 auto;min-height:0;overflow:hidden;padding-top:12px;padding-bottom:
 .profile-drawer-content .profile-gallery-panel{background:#0b2548!important}
 body.profile-drawer-open{overflow:hidden!important}
 @media(max-width:600px){.profile-overlay{padding:7px}.profile-drawer{max-height:calc(100dvh - 14px);border-radius:14px}.profile-drawer-content{padding:9px}.profile-drawer-header{padding:13px}}
+
+
+/* Profile drawer's compact internal navigation. */
+.profile-drawer-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 13px;padding:5px;border:1px solid #315982;border-radius:13px;background:#061a34}
+.profile-drawer-tab{min-height:40px;border:1px solid transparent;border-radius:9px;background:transparent;color:#bcd2ee;font-weight:650}
+.profile-drawer-tab.active{background:linear-gradient(135deg,#3979f6,#2456d8);color:#fff;box-shadow:0 4px 12px #02081755}
+.profile-drawer-pane[hidden]{display:none!important}
+.profile-button-photo{width:25px;height:25px;border-radius:50%;object-fit:cover;border:1px solid #8eadd2}
