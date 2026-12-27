@@ -265,3 +265,9 @@ main{flex:1 1 auto;min-height:0;overflow:hidden;padding-top:12px;padding-bottom:
 #app-view .profile-gallery-panel .button{background:#1b4c80;border-color:#4776a8;color:#fff}
 #app-view .section-page-bar.profile-gallery-pagebar{background:#0b2d5b;border:1px solid #214b7e;color:#fff;border-radius:13px;padding:10px 14px}
 #app-view .section-page-bar.profile-gallery-pagebar .section-back-button{background:#173f70;border-color:#4776a8;color:#fff}
+
+
+/* Ensure all eight category tabs, including Profiles, remain visible on tablet and mobile. */
+#studyhub-tabs.tab-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row;overflow:visible!important;}
+#studyhub-tabs .tab-button{display:flex!important;align-items:center;justify-content:center;min-width:0;width:100%;white-space:normal;line-height:1.2;padding:8px 5px;}
+@media(min-width:761px){#studyhub-tabs.tab-nav{grid-template-columns:repeat(8,minmax(0,1fr))!important}}
