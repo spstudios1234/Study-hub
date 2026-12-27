@@ -456,8 +456,9 @@ async function c3LoadRooms(){
  rows.forEach(room=>{
   const row=el("div","item"),main=el("div","item-main");
   main.append(el("div","item-title",room.title),el("div","item-meta",[room.subject,room.description,room.starts_at?new Date(room.starts_at).toLocaleString():"Open now"].filter(Boolean).join(" · ")));
-  const action=el("button","button button-primary",joined.has(room.id)?"Open room":"Join room");
-  action.addEventListener("click",async()=>{
+  const action=el("button","button button-primary",room.status==="closed"?"Closed":joined.has(room.id)?"Open room":"Join room");
+  action.disabled=room.status==="closed";
+  if(room.status!=="closed")action.addEventListener("click",async()=>{
    if(!joined.has(room.id)){const {error}=await db.from("study_live_room_members").insert({room_id:room.id,user_id:currentUser.id});if(error&&error.code!=="23505"){notify(error.message);return;}}
    await c3OpenRoom(room);
    await c3LoadRooms();
