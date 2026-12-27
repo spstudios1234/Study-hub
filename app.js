@@ -9,10 +9,11 @@ const $=id=>document.getElementById(id);
   const root=document.getElementById("app-view");
   const nav=document.getElementById("studyhub-tabs");
   if(!root||!nav)return;
-  const descriptions={home:"Your dashboard and personal study workspace.",study:"Choose one study tool to open.",exams:"Open an exam and revision tool.",stem:"Choose a science or maths tool.",writing:"Open a writing and language tool.",community:"Open a community feature.",resources:"Browse learning resources."};
+  const descriptions={home:"Your dashboard and personal study workspace.",study:"Choose one study tool to open.",exams:"Open an exam and revision tool.",stem:"Choose a science or maths tool.",writing:"Open a writing and language tool.",community:"Open a community feature.",resources:"Browse learning resources.",profiles:"View profile pictures from your profile and accepted friends."};
   const titleOf=panel=>((panel.querySelector("h2")||{}).textContent||"Study section").trim();
   function category(title){
     const t=title.toLowerCase();
+    if(/profile pictures/.test(t))return "profiles";
     if(/homework|quick notes|study planner/.test(t))return "home";
     if(/exam|question bank|question paper|worksheet|revision checklist|readiness|random revision|grade calculator|countdown/.test(t))return "exams";
     if(/calculator|converter|periodic table|geometry|formula library|stem toolbox|physics|chemistry|trigonometry|log calculator|distance & midpoint|discount|temperature|roman numeral|linear equation|base converter|sequence|triangle area|circle calculator|3d volume|fraction–decimal|permutations|combinations|interest|factorial|quartiles|linear function table|probability/.test(t))return "stem";
@@ -664,9 +665,33 @@ async function c3LoadRoomMessages(){
  (data||[]).forEach(m=>{const row=el("div","community-message"+(m.sender_id===currentUser.id?" mine":""));row.append(el("div","item-meta",(m.sender_id===currentUser.id?"You":byId.get(m.sender_id)?.display_name||"Student")+" · "+new Date(m.created_at).toLocaleTimeString()),el("div","community-message-body",m.body));const report=el("button","icon-button","Report");report.addEventListener("click",()=>c3Report("message",m.id));row.append(report);host.append(row);});
  host.scrollTop=host.scrollHeight;
 }
+
+async function loadProfileGallery(){
+ const host=$("profile-gallery-grid");if(!host||!currentUser)return;
+ host.replaceChildren(el("p","empty-state","Loading profile pictures…"));
+ try{
+  const accepted=(c3FriendRows||[]).filter(x=>x.status==="accepted").map(x=>x.requester_id===currentUser.id?x.recipient_id:x.requester_id);
+  const profiles=await c3Profiles([currentUser.id,...accepted]);
+  host.replaceChildren();
+  if(!profiles.length){host.append(el("p","empty-state","No profiles are available yet."));return;}
+  profiles.sort((a,b)=>a.user_id===currentUser.id?-1:b.user_id===currentUser.id?1:(a.display_name||a.username||"").localeCompare(b.display_name||b.username||""));
+  profiles.forEach(p=>{
+   const card=el("article","profile-gallery-card"),avatar=el("div","profile-gallery-avatar");
+   if(p.avatar_url){const img=el("img","");img.src=p.avatar_url;img.alt=(p.display_name||p.username||"Student")+" profile picture";img.loading="lazy";avatar.append(img);}
+   else avatar.append(el("span","profile-gallery-initial",(p.display_name||p.username||"S").trim().charAt(0).toUpperCase()));
+   const name=el("strong","profile-gallery-name",p.display_name||p.username||"StudyHub student");
+   const user=el("span","profile-gallery-username","@"+(p.username||"student"));
+   const level=el("span","profile-gallery-level",p.class_level||"StudyHub member");
+   card.append(avatar,name,user,level);if(p.user_id===currentUser.id)card.append(el("span","profile-gallery-you","Your profile"));host.append(card);
+  });
+ }catch(err){host.replaceChildren(el("p","empty-state","Could not load pictures: "+(err.message||"Please try again.")));}
+}
+$("profile-gallery-refresh")?.addEventListener("click",()=>loadProfileGallery());
+
 async function c3LoadAll(){
  if(!currentUser)return;
  await Promise.all([c3LoadProfile(),c3LoadFriends(),c3LoadPublicChat(),c3LoadNotifications(),c3LoadRooms()]);
+ await loadProfileGallery();
  await c3LoadDirectMessages();
  c3StartRealtime();
 }
