@@ -83,7 +83,19 @@ const $=id=>document.getElementById(id);
     window.scrollTo({top:0,behavior:"auto"});
   }
   back.addEventListener("click",()=>showDirectory(activeTab));
-  buttons.forEach(button=>button.addEventListener("click",()=>showDirectory(button.dataset.tab)));
+  // Capture tab taps before any other page handlers; works for mouse and touch.
+  nav.addEventListener("click",event=>{
+    const button=event.target.closest("button[data-tab]");
+    if(!button||!nav.contains(button))return;
+    event.preventDefault();
+    showDirectory(button.dataset.tab);
+  },true);
+  buttons.forEach(button=>{
+    button.setAttribute("role","tab");
+    button.style.pointerEvents="auto";
+    button.style.position="relative";
+    button.style.zIndex="2";
+  });
   let initial="home";try{const saved=sessionStorage.getItem("studyhub-active-tab");if(buttons.some(b=>b.dataset.tab===saved))initial=saved}catch{}
   showDirectory(initial);
   window.studyHubShowCategory=tab=>showDirectory(tab);
