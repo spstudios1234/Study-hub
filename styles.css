@@ -144,3 +144,6 @@
 .group-chat-screen .community-chat-composer{display:flex;align-items:flex-end;gap:9px}
 .group-chat-screen .community-chat-composer textarea{flex:1;min-width:0}
 #group-list[hidden],#group-create-form[hidden],#group-join-form[hidden]{display:none!important}
+
+/* Header profile shortcut */
+.profile-button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#17263a;color:var(--text);border-radius:12px;padding:8px 11px;font:700 12px 'DM Sans',sans-serif;cursor:pointer;min-height:40px}.profile-button span:first-child{font-size:17px}.profile-button:hover{border-color:var(--accent);color:var(--accent)}.profile-button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}@media(max-width:560px){.top-actions{gap:7px}.profile-button{padding:7px 9px}.profile-button-label{display:none}.user-email{max-width:75px}}
