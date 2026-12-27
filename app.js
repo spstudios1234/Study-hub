@@ -3,6 +3,93 @@ const SUPABASE_URL="https://lmflzhnditioisnuqksj.supabase.co";
 const SUPABASE_KEY="sb_publishable_s1gncrvwJ2kJ_n9HCUqEnQ_M2-C7c_E";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
+
+/* StudyHub section pages: category tabs open a directory, each feature opens as its own page. */
+(function initStudyHubTabs(){
+  const root=document.getElementById("app-view");
+  const nav=document.getElementById("studyhub-tabs");
+  if(!root||!nav)return;
+  const descriptions={home:"Your dashboard and personal study workspace.",study:"Choose one study tool to open.",exams:"Open an exam and revision tool.",stem:"Choose a science or maths tool.",writing:"Open a writing and language tool.",community:"Open a community feature.",resources:"Browse learning resources."};
+  const titleOf=panel=>((panel.querySelector("h2")||{}).textContent||"Study section").trim();
+  function category(title){
+    const t=title.toLowerCase();
+    if(/homework|quick notes|study planner/.test(t))return "home";
+    if(/exam|question bank|question paper|worksheet|revision checklist|readiness|random revision|grade calculator|countdown/.test(t))return "exams";
+    if(/calculator|converter|periodic table|geometry|formula library|stem toolbox|physics|chemistry|trigonometry|log calculator|distance & midpoint|discount|temperature|roman numeral|linear equation|base converter|sequence|triangle area|circle calculator|3d volume|fraction–decimal|permutations|combinations|interest|factorial|quartiles|linear function table|probability/.test(t))return "stem";
+    if(/community|study group|leaderboard|challenge|discussion forum|teacher|parent|live class|resource sharing/.test(t))return "community";
+    if(/kerala syllabus|textbook|resource|bookmark|pdf study/.test(t))return "resources";
+    if(/dictionary|notes|mind map|voice notes|reading|journal|vocabulary|grammar|typing|text-to-speech|essay|presentation|debate|citation|word & character|spelling|text case|character frequency|reflection/.test(t))return "writing";
+    return "study";
+  }
+  const panels=[...root.querySelectorAll("section.panel")];
+  panels.forEach(panel=>{panel.dataset.tab=category(titleOf(panel));panel.classList.add("tab-hidden");});
+  const heading=root.querySelector(".dashboard-heading"),stats=root.querySelector(".stats-grid");
+  const directory=document.createElement("section");
+  directory.id="section-directory";
+  directory.className="section-directory";
+  const directoryTitle=document.createElement("h2");
+  directoryTitle.className="directory-title";
+  const directoryText=document.createElement("p");
+  directoryText.className="directory-description";
+  const tiles=document.createElement("div");
+  tiles.className="section-tile-grid";
+  directory.append(directoryTitle,directoryText,tiles);
+  nav.insertAdjacentElement("afterend",directory);
+  const pageBar=document.createElement("div");
+  pageBar.className="section-page-bar";
+  const back=document.createElement("button");
+  back.type="button";back.className="section-back-button";back.textContent="← All sections";
+  const pageName=document.createElement("strong");
+  pageBar.append(back,pageName);
+  directory.insertAdjacentElement("afterend",pageBar);
+  pageBar.hidden=true;
+  const buttons=[...nav.querySelectorAll("[data-tab]")];
+  let activeTab="home";
+  function showDirectory(tab){
+    activeTab=tab;
+    buttons.forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});
+    panels.forEach(p=>p.classList.add("tab-hidden"));
+    if(heading)heading.classList.toggle("tab-hidden",tab!=="home");
+    if(stats)stats.classList.toggle("tab-hidden",tab!=="home");
+    directory.hidden=false;pageBar.hidden=true;
+    directoryTitle.textContent=(buttons.find(b=>b.dataset.tab===tab)?.textContent||"StudyHub")+" sections";
+    directoryText.textContent=descriptions[tab]||"Choose a section to open.";
+    tiles.replaceChildren();
+    if(tab==="home"){
+      const dash=document.createElement("button");dash.type="button";dash.className="section-tile";dash.innerHTML='<span class="section-tile-icon">⌂</span><span class="section-tile-title">Dashboard</span><span class="section-tile-meta">Your overview and progress</span>';
+      dash.addEventListener("click",()=>openDashboard());tiles.append(dash);
+    }
+    panels.filter(p=>p.dataset.tab===tab).forEach(panel=>{
+      const tile=document.createElement("button");tile.type="button";tile.className="section-tile";
+      const icon=document.createElement("span");icon.className="section-tile-icon";icon.textContent=(panel.querySelector(".panel-symbol")?.textContent||"✦").trim();
+      const name=document.createElement("span");name.className="section-tile-title";name.textContent=titleOf(panel);
+      const meta=document.createElement("span");meta.className="section-tile-meta";meta.textContent="Open section →";
+      tile.append(icon,name,meta);tile.addEventListener("click",()=>openPanel(panel));tiles.append(tile);
+    });
+    if(!tiles.children.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent="More sections are coming soon.";tiles.append(empty);}
+    try{sessionStorage.setItem("studyhub-active-tab",tab)}catch{}
+    window.scrollTo({top:0,behavior:"auto"});
+  }
+  function openPanel(panel){
+    directory.hidden=true;pageBar.hidden=false;pageName.textContent=titleOf(panel);
+    panels.forEach(p=>p.classList.toggle("tab-hidden",p!==panel));
+    if(heading)heading.classList.add("tab-hidden");if(stats)stats.classList.add("tab-hidden");
+    window.scrollTo({top:0,behavior:"auto"});
+  }
+  function openDashboard(){
+    directory.hidden=true;pageBar.hidden=false;pageName.textContent="Dashboard";
+    panels.forEach(p=>p.classList.add("tab-hidden"));
+    if(heading)heading.classList.remove("tab-hidden");if(stats)stats.classList.remove("tab-hidden");
+    window.scrollTo({top:0,behavior:"auto"});
+  }
+  back.addEventListener("click",()=>showDirectory(activeTab));
+  buttons.forEach(button=>button.addEventListener("click",()=>showDirectory(button.dataset.tab)));
+  let initial="home";try{const saved=sessionStorage.getItem("studyhub-active-tab");if(buttons.some(b=>b.dataset.tab===saved))initial=saved}catch{}
+  showDirectory(initial);
+  window.studyHubOpenSection=(tab,match)=>{showDirectory(tab);const p=panels.find(x=>x.dataset.tab===tab&&match(titleOf(x)));if(p)openPanel(p);};
+})();
+
+
 let currentUser=null,isSignUp=false,tasks=[],notes=[],sessions=[],flashcards=[],groups=[],quizQuestions=[],quizIndex=0,quizScore=0,quizTopic="Science",timerSeconds=1500,timerInterval=null,timerRunning=false;
 let activeStudyGroup=null,studyGroupChatChannel=null;
 const formulas=[["Speed","speed = distance ÷ time","Physics"],["Density","density = mass ÷ volume","Physics"],["Force","F = m × a","Physics"],["Work","W = force × displacement","Physics"],["Ohm's law","V = I × R","Physics"],["Rectangle area","A = length × breadth","Mathematics"],["Triangle area","A = ½ × base × height","Mathematics"],["Circle circumference","C = 2πr","Mathematics"],["Circle area","A = πr²","Mathematics"],["Pythagoras theorem","a² + b² = c²","Mathematics"],["Simple interest","SI = (P × R × T) ÷ 100","Mathematics"],["Average","sum of values ÷ number of values","Mathematics"]];
@@ -391,91 +478,6 @@ $("z-vol-run").addEventListener("click",()=>{try{const a=z2v("z-vol-a"),shape=$(
 $("z-break-run").addEventListener("click",()=>{try{const f=z2v("z-break-focus"),r=z2v("z-break-rest"),n=z2v("z-break-cycles");if(f>180||r>60||!Number.isInteger(n)||n>12||f<1||r<1||n<1)throw Error("Use focus 1–180 min, break 1–60 min and 1–12 cycles.");const host=$("z-break-result");host.replaceChildren();for(let i=1;i<=n;i++)host.append(el("div","item", "Cycle "+i+": Focus "+f+" min, then break "+r+" min"+(i===n?"":".")));host.append(el("p","item-meta","Total planned time: "+(n*f+(n-1)*r)+" minutes (no break after final cycle)."))}catch(e){z2out("z-break-result",e.message)}});
 $("z-gp-run").addEventListener("click",()=>{try{const name=$("z-gp-name").value.trim(),total=z2v("z-gp-total"),done=z2v("z-gp-done");if(!name||total<=0||done<0)throw Error("Enter a goal, positive target and non-negative progress.");const pct=Math.min(100,done/total*100),host=$("z-gp-result");host.replaceChildren(el("p","item-title",name+": "+pct.toFixed(1)+"%"));const bar=el("progress");bar.max=100;bar.value=pct;host.append(bar,el("p","item-meta",done+" / "+total+" completed."))}catch(e){z2out("z-gp-result",e.message)}});
 
-
-/* StudyHub section pages: category tabs open a directory, each feature opens as its own page. */
-(function initStudyHubTabs(){
-  const root=document.getElementById("app-view");
-  const nav=document.getElementById("studyhub-tabs");
-  if(!root||!nav)return;
-  const descriptions={home:"Your dashboard and personal study workspace.",study:"Choose one study tool to open.",exams:"Open an exam and revision tool.",stem:"Choose a science or maths tool.",writing:"Open a writing and language tool.",community:"Open a community feature.",resources:"Browse learning resources."};
-  const titleOf=panel=>((panel.querySelector("h2")||{}).textContent||"Study section").trim();
-  function category(title){
-    const t=title.toLowerCase();
-    if(/homework|quick notes|study planner/.test(t))return "home";
-    if(/exam|question bank|question paper|worksheet|revision checklist|readiness|random revision|grade calculator|countdown/.test(t))return "exams";
-    if(/calculator|converter|periodic table|geometry|formula library|stem toolbox|physics|chemistry|trigonometry|log calculator|distance & midpoint|discount|temperature|roman numeral|linear equation|base converter|sequence|triangle area|circle calculator|3d volume|fraction–decimal|permutations|combinations|interest|factorial|quartiles|linear function table|probability/.test(t))return "stem";
-    if(/community|study group|leaderboard|challenge|discussion forum|teacher|parent|live class|resource sharing/.test(t))return "community";
-    if(/kerala syllabus|textbook|resource|bookmark|pdf study/.test(t))return "resources";
-    if(/dictionary|notes|mind map|voice notes|reading|journal|vocabulary|grammar|typing|text-to-speech|essay|presentation|debate|citation|word & character|spelling|text case|character frequency|reflection/.test(t))return "writing";
-    return "study";
-  }
-  const panels=[...root.querySelectorAll("section.panel")];
-  panels.forEach(panel=>{panel.dataset.tab=category(titleOf(panel));panel.classList.add("tab-hidden");});
-  const heading=root.querySelector(".dashboard-heading"),stats=root.querySelector(".stats-grid");
-  const directory=document.createElement("section");
-  directory.id="section-directory";
-  directory.className="section-directory";
-  const directoryTitle=document.createElement("h2");
-  directoryTitle.className="directory-title";
-  const directoryText=document.createElement("p");
-  directoryText.className="directory-description";
-  const tiles=document.createElement("div");
-  tiles.className="section-tile-grid";
-  directory.append(directoryTitle,directoryText,tiles);
-  nav.insertAdjacentElement("afterend",directory);
-  const pageBar=document.createElement("div");
-  pageBar.className="section-page-bar";
-  const back=document.createElement("button");
-  back.type="button";back.className="section-back-button";back.textContent="← All sections";
-  const pageName=document.createElement("strong");
-  pageBar.append(back,pageName);
-  directory.insertAdjacentElement("afterend",pageBar);
-  pageBar.hidden=true;
-  const buttons=[...nav.querySelectorAll("[data-tab]")];
-  let activeTab="home";
-  function showDirectory(tab){
-    activeTab=tab;
-    buttons.forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});
-    panels.forEach(p=>p.classList.add("tab-hidden"));
-    if(heading)heading.classList.toggle("tab-hidden",tab!=="home");
-    if(stats)stats.classList.toggle("tab-hidden",tab!=="home");
-    directory.hidden=false;pageBar.hidden=true;
-    directoryTitle.textContent=(buttons.find(b=>b.dataset.tab===tab)?.textContent||"StudyHub")+" sections";
-    directoryText.textContent=descriptions[tab]||"Choose a section to open.";
-    tiles.replaceChildren();
-    if(tab==="home"){
-      const dash=document.createElement("button");dash.type="button";dash.className="section-tile";dash.innerHTML='<span class="section-tile-icon">⌂</span><span class="section-tile-title">Dashboard</span><span class="section-tile-meta">Your overview and progress</span>';
-      dash.addEventListener("click",()=>openDashboard());tiles.append(dash);
-    }
-    panels.filter(p=>p.dataset.tab===tab).forEach(panel=>{
-      const tile=document.createElement("button");tile.type="button";tile.className="section-tile";
-      const icon=document.createElement("span");icon.className="section-tile-icon";icon.textContent=(panel.querySelector(".panel-symbol")?.textContent||"✦").trim();
-      const name=document.createElement("span");name.className="section-tile-title";name.textContent=titleOf(panel);
-      const meta=document.createElement("span");meta.className="section-tile-meta";meta.textContent="Open section →";
-      tile.append(icon,name,meta);tile.addEventListener("click",()=>openPanel(panel));tiles.append(tile);
-    });
-    if(!tiles.children.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent="More sections are coming soon.";tiles.append(empty);}
-    try{sessionStorage.setItem("studyhub-active-tab",tab)}catch{}
-    window.scrollTo({top:0,behavior:"auto"});
-  }
-  function openPanel(panel){
-    directory.hidden=true;pageBar.hidden=false;pageName.textContent=titleOf(panel);
-    panels.forEach(p=>p.classList.toggle("tab-hidden",p!==panel));
-    if(heading)heading.classList.add("tab-hidden");if(stats)stats.classList.add("tab-hidden");
-    window.scrollTo({top:0,behavior:"auto"});
-  }
-  function openDashboard(){
-    directory.hidden=true;pageBar.hidden=false;pageName.textContent="Dashboard";
-    panels.forEach(p=>p.classList.add("tab-hidden"));
-    if(heading)heading.classList.remove("tab-hidden");if(stats)stats.classList.remove("tab-hidden");
-    window.scrollTo({top:0,behavior:"auto"});
-  }
-  back.addEventListener("click",()=>showDirectory(activeTab));
-  buttons.forEach(button=>button.addEventListener("click",()=>showDirectory(button.dataset.tab)));
-  let initial="home";try{const saved=sessionStorage.getItem("studyhub-active-tab");if(buttons.some(b=>b.dataset.tab===saved))initial=saved}catch{}
-  showDirectory(initial);
-  window.studyHubOpenSection=(tab,match)=>{showDirectory(tab);const p=panels.find(x=>x.dataset.tab===tab&&match(titleOf(x)));if(p)openPanel(p);};
-})();
 
 /* StudyHub maths extension pack — calculations run locally in the browser. */
 function nVal(id){const s=$(id).value.trim();if(s==="")throw Error("Complete all required fields.");const n=Number(s);if(!Number.isFinite(n))throw Error("Enter valid numbers.");return n}
