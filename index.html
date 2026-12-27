@@ -111,24 +111,15 @@
           
 <section class="panel feature-panel extended-panel community-v3-panel">
  <div class="panel-heading"><div><div class="eyebrow">COMMUNITY 3.0</div><h2>StudyHub Community</h2><p class="item-meta">Connect, collaborate and learn safely.</p></div><span class="panel-symbol">◎</span></div>
- <p class="community-safety">Use a study username, not your email or phone number. Keep your school, address, passwords and private contact details out of public posts. Private messages are available only between accepted friends.</p>
+ <p class="community-safety community-lobby-extra">Use a study username, not your email or phone number. Keep your school, address, passwords and private contact details out of public posts. Private messages are available only between accepted friends.</p>
 
- <section class="community-section community-chat-section">
-  <div class="community-chat-heading">
-   <div><h3>Community Chat</h3><p class="item-meta">A shared study chat for signed-in StudyHub students.</p></div>
-   <span class="community-chat-live" id="c3-public-chat-status">Connecting…</span>
-  </div>
-  <div id="c3-public-chat-messages" class="community-chat community-public-feed" aria-live="polite" aria-label="Community chat messages">
-   <p class="empty-state">Loading community messages…</p>
-  </div>
-  <form id="c3-public-chat-form" class="community-chat-composer">
-   <label for="c3-public-chat-text">Your message</label>
-   <textarea id="c3-public-chat-text" rows="2" maxlength="1000" placeholder="Share a study question or helpful idea…" required></textarea>
-   <div class="community-chat-compose-footer"><span class="item-meta">Up to 1,000 characters. Keep it study-related and don't share private details.</span><button class="button button-primary" type="submit">Send message</button></div>
-  </form>
+ <section class="community-lobby-card">
+  <div class="community-lobby-icon">◎</div>
+  <div class="community-lobby-copy"><div class="eyebrow">STUDYHUB COMMUNITY</div><h3>Community</h3><p>Ask questions, share ideas and learn together with other StudyHub students.</p></div>
+  <button id="c3-enter-community" class="button button-primary community-enter-button" type="button">Enter Community <span aria-hidden="true">→</span></button>
  </section>
 
- <section class="community-section">
+ <section class="community-section community-lobby-extra">
   <h3>Student profile</h3>
   <form id="c3-profile-form" class="entry-form">
    <label>Username (3–20 letters, numbers or _)<input id="c3-username" maxlength="20" pattern="[a-z0-9_]{3,20}" required autocomplete="off"></label>
@@ -139,19 +130,19 @@
   </form>
   <div id="c3-profile-status" class="item-meta"></div>
  </section>
- <section class="community-section">
+ <section class="community-section community-lobby-extra">
   <h3>Friends</h3>
   <form id="c3-friend-form" class="entry-form"><label>Find a student by exact username<input id="c3-friend-username" maxlength="20" placeholder="study_username" required></label><button class="button button-primary" type="submit">Send friend request</button></form>
   <h4>Friend requests</h4><div id="c3-requests" class="item-list"></div>
   <h4>Your friends</h4><div id="c3-friends" class="item-list"></div>
  </section>
- <section class="community-section">
+ <section class="community-section community-lobby-extra">
   <h3>Private messages</h3>
   <label>Choose a friend<select id="c3-dm-friend"><option value="">Accept a friend request first</option></select></label>
   <div id="c3-dm-messages" class="community-chat" aria-live="polite"></div>
   <form id="c3-dm-form" class="entry-form"><label>Message<input id="c3-dm-text" maxlength="2000" placeholder="Write a study-related message" required></label><button class="button button-primary" type="submit">Send private message</button></form>
  </section>
- <section class="community-section">
+ <section class="community-section community-lobby-extra">
   <h3>Live study rooms</h3>
   <p class="item-meta">Text-based study rooms with shared chat; these are not video calls.</p>
   <form id="c3-room-form" class="entry-form">
@@ -168,11 +159,11 @@
    <div class="form-row"><button id="c3-room-leave" class="button button-quiet" type="button">Leave room</button><button id="c3-room-close" class="button button-quiet" type="button" hidden>Close my room</button></div>
   </div>
  </section>
- <section class="community-section">
+ <section class="community-section community-lobby-extra">
   <h3>Notifications <span id="c3-unread-count" class="community-count">0</span></h3>
   <div id="c3-notifications" class="item-list"></div>
  </section>
- <section class="community-section">
+ <section class="community-section community-lobby-extra">
   <h3>Report a community concern</h3>
   <p class="item-meta">Report inappropriate posts, messages, profiles or rooms. Reports are private to you and the moderation team.</p>
   <form id="c3-report-form" class="entry-form">
@@ -184,7 +175,7 @@
   </form>
   <div id="c3-report-status" class="item-meta"></div>
  </section>
- <section class="community-section">
+ <section class="community-section community-lobby-extra">
   <h3>Verified teachers</h3>
   <div id="c3-teacher-list" class="item-list"></div>
   <details class="community-details"><summary>Teacher verification request (educators only)</summary>
@@ -199,7 +190,7 @@
    <div id="c3-teacher-status" class="item-meta"></div>
   </details>
  </section>
- <section class="community-section">
+ <section class="community-section community-lobby-extra">
   <h3>AI study assistant</h3>
   <p class="item-meta">Build a useful study prompt to use with your chosen AI assistant. No AI provider key is stored in this website.</p>
   <form id="c3-ai-form" class="entry-form">
@@ -208,6 +199,25 @@
    <button class="button button-primary" type="submit">Build study prompt</button>
   </form>
   <div id="c3-ai-output" class="item-list"></div>
+ </section>
+ 
+ <section id="c3-community-chat-screen" class="community-chat-screen" hidden>
+  <header class="community-chat-topbar">
+   <button id="c3-community-back" class="community-back-button" type="button" aria-label="Back to community">←</button>
+   <div class="community-chat-avatar">◎</div>
+   <div class="community-chat-topcopy"><strong>StudyHub Community</strong><span id="c3-public-chat-status">Connecting…</span></div>
+   <span class="community-chat-online-dot" aria-label="Live chat"></span>
+  </header>
+  <div class="community-chat-subtitle">A shared study chat · Keep messages helpful and respectful</div>
+  <div id="c3-public-chat-messages" class="community-chat community-public-feed" aria-live="polite" aria-label="Community chat messages">
+   <p class="empty-state">Loading community messages…</p>
+  </div>
+  <form id="c3-public-chat-form" class="community-chat-composer">
+   <label class="community-chat-sr-label" for="c3-public-chat-text">Your message</label>
+   <textarea id="c3-public-chat-text" rows="1" maxlength="1000" placeholder="Message the community…" required></textarea>
+   <button class="community-send-button" type="submit" aria-label="Send message">➤</button>
+  </form>
+  <p class="community-chat-safety-note">Don't share private information. Messages are visible to signed-in community members.</p>
  </section>
  <div id="c3-live-status" class="item-meta" role="status">Community updates connect after sign-in.</div>
 </section>
