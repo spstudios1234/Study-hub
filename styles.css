@@ -327,3 +327,10 @@ body.profile-drawer-open{overflow:hidden!important}
 .multiplication-row{padding:11px 13px;border:1px solid #dce6f2;border-radius:10px;background:#f7faff;color:#183153;font-weight:650;text-align:center}
 .alphabet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:9px;margin-top:16px}
 .alphabet-letter{min-height:54px;display:grid;place-items:center;border:1px solid #dce6f2;border-radius:12px;background:linear-gradient(145deg,#fff,#f1f6ff);color:#183153;font-size:25px;font-weight:650}
+
+.alphabet-letter{cursor:pointer;font-family:inherit}
+.alphabet-letter.selected{border:2px solid #3268b4;background:#e6f0ff}
+.alphabet-words-panel{margin-top:18px;padding:16px;border:1px solid #dce6f2;border-radius:14px;background:#fff}
+.alphabet-words-panel h3{margin:0 0 12px;color:#183153}
+#alphabet-words-list{display:flex;flex-wrap:wrap;gap:9px}
+.alphabet-word{padding:9px 13px;border-radius:10px;background:#edf4ff;color:#183153;font-weight:650}
