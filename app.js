@@ -449,13 +449,13 @@ $("n-fn-run").addEventListener("click",()=>{try{const m=nVal("n-fn-m"),c=nVal("n
 
 
 /* StudyHub Community 3.0: profiles, friend-only messages, rooms, reports and notifications. */
-let c3FriendRows=[],c3ActiveRoom=null,c3Channels=[],c3RealtimeUser=null;
+let c3FriendRows=[],c3ActiveRoom=null,c3Channels=[],c3RealtimeUser=null,c3SelectedAvatar=null,c3AvatarUrl="";
 const c3Status=(id,msg)=>{const n=$(id);if(n)n.textContent=msg;};
 const c3Report=(type,id)=>{$("c3-report-type").value=type;$("c3-report-id").value=id;$("c3-report-form").scrollIntoView({behavior:"smooth",block:"center"});notify("Report form prepared. Add a reason and submit.");};
 async function c3Profiles(ids){
  const unique=[...new Set((ids||[]).filter(Boolean))];
  if(!unique.length)return [];
- const {data,error}=await db.from("study_profiles").select("user_id,username,display_name,class_level").in("user_id",unique);
+ const {data,error}=await db.from("study_profiles").select("user_id,username,display_name,class_level,avatar_url").in("user_id",unique);
  if(error)throw error;
  return data||[];
 }
