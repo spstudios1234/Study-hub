@@ -19,7 +19,7 @@ const $=id=>document.getElementById(id);
     if(/calculator|converter|periodic table|geometry|formula library|stem toolbox|physics|chemistry|trigonometry|log calculator|distance & midpoint|discount|temperature|roman numeral|linear equation|base converter|sequence|triangle area|circle calculator|3d volume|fraction–decimal|permutations|combinations|interest|factorial|quartiles|linear function table|probability/.test(t))return "stem";
     if(/community|study group|leaderboard|challenge|discussion forum|teacher|parent|live class|resource sharing/.test(t))return "community";
     if(/kerala syllabus|textbook|resource|bookmark|pdf study/.test(t))return "resources";
-    if(/dictionary|notes|mind map|voice notes|reading|journal|vocabulary|grammar|typing|text-to-speech|essay|presentation|debate|citation|word & character|spelling|text case|character frequency|reflection/.test(t))return "writing";
+    if(/multiplication tables?/.test(t))return "stem";\n    if(/world alphabets?/.test(t))return "writing";\n    if(/dictionary|notes|mind map|voice notes|reading|journal|vocabulary|grammar|typing|text-to-speech|essay|presentation|debate|citation|word & character|spelling|text case|character frequency|reflection/.test(t))return "writing";
     return "study";
   }
   const panels=[...root.querySelectorAll("section.panel")];
@@ -177,6 +177,35 @@ $("logout-btn").addEventListener("click",async()=>{if(timerInterval)clearInterva
 $("task-form").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("study_tasks").insert({user_id:currentUser.id,title:$("task-title").value.trim(),subject:$("task-subject").value.trim(),due_date:$("task-due").value||null,priority:$("task-priority").value});if(error){notify(error.message);return;}e.target.reset();tasks=await getRows("study_tasks");renderTasks();await refreshProgress();notify("Task added.");});
 $("note-form").addEventListener("submit",async e=>{e.preventDefault();const tags=$("note-tags").value.split(",").map(x=>x.trim()).filter(Boolean);const {error}=await db.from("study_notes").insert({user_id:currentUser.id,title:$("note-title").value.trim(),subject:$("note-subject").value.trim(),tags,content:$("note-content").value.trim()});if(error){notify(error.message);return;}e.target.reset();notes=await getRows("study_notes");renderNotes();notify("Note saved.");});
 $("session-form").addEventListener("submit",async e=>{e.preventDefault();const a=$("session-start").value,b=$("session-end").value;if(!a||!b||new Date(b)<=new Date(a)){notify("Choose an end time after the start time.");return;}const {error}=await db.from("study_sessions").insert({user_id:currentUser.id,subject:$("session-subject").value.trim(),starts_at:new Date(a).toISOString(),ends_at:new Date(b).toISOString()});if(error){notify(error.message);return;}e.target.reset();sessions=await getRows("study_sessions","starts_at");renderSessions();notify("Study session added.");});
+
+const multiplicationButton=$("mult-table-generate");
+multiplicationButton.addEventListener("click",()=>{
+ const number=Number($("mult-table-number").value),limit=Number($("mult-table-limit").value),host=$("mult-table-result");
+ if(!Number.isInteger(number)||number<1||number>30||!Number.isInteger(limit)||limit<1||limit>20){host.textContent="Choose a table from 1–30 and a limit from 1–20.";return;}
+ const table=document.createElement("div");table.className="multiplication-table-grid";
+ for(let i=1;i<=limit;i++){const line=el("div","multiplication-row",number+" × "+i+" = "+(number*i));table.append(line);}
+ host.replaceChildren(table);
+});
+const alphabetSets={
+ english:{name:"English alphabet",letters:"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")},
+ malayalam:{name:"Malayalam അക്ഷരമാല",letters:"അ ആ ഇ ഈ ഉ ഊ ഋ എ ഏ ഐ ഒ ഓ ഔ അം അഃ ക ഖ ഗ ഘ ങ ച ഛ ജ ഝ ഞ ട ഠ ഡ ഢ ണ ത ഥ ദ ധ ന പ ഫ ബ ഭ മ യ ര ല വ ശ ഷ സ ഹ ള ഴ റ".split(" ")},
+ hindi:{name:"हिन्दी वर्णमाला",letters:"अ आ इ ई उ ऊ ऋ ए ऐ ओ औ अं अः क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह".split(" ")},
+ tamil:{name:"தமிழ் எழுத்துக்கள்",letters:"அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ ஃ க ங ச ஞ ட ண த ந ப ம ய ர ல வ ழ ள ற ன".split(" ")},
+ telugu:{name:"తెలుగు వర్ణమాల",letters:"అ ఆ ఇ ఈ ఉ ఊ ఋ ఎ ఏ ఐ ఒ ఓ ఔ అం అః క ఖ గ ఘ ఙ చ ఛ జ ఝ ఞ ట ఠ డ ఢ ణ త థ ద ధ న ప ఫ బ భ మ య ర ల వ శ ష స హ ళ క్ష".split(" ")},
+ kannada:{name:"ಕನ್ನಡ ವರ್ಣಮಾಲೆ",letters:"ಅ ಆ ಇ ಈ ಉ ಊ ಋ ಎ ಏ ಐ ಒ ಓ ಔ ಅಂ ಅಃ ಕ ಖ ಗ ಘ ಙ ಚ ಛ ಜ ಝ ಞ ಟ ಠ ಡ ಢ ಣ ತ ಥ ದ ಧ ನ ಪ ಫ ಬ ಭ ಮ ಯ ರ ಲ ವ ಶ ಷ ಸ ಹ ಳ ಕ್ಷ".split(" ")},
+ bengali:{name:"বাংলা বর্ণমালা",letters:"অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ ক খ গ ঘ ঙ চ ছ জ ঝ ঞ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম য র ল শ ষ স হ".split(" ")},
+ arabic:{name:"الأبجدية العربية",letters:"ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي".split(" ")},
+ urdu:{name:"اردو حروفِ تہجی",letters:"ا ب پ ت ٹ ث ج چ ح خ د ڈ ذ ر ڑ ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن ں و ہ ھ ء ی ے".split(" ")},
+ sanskrit:{name:"संस्कृत वर्णमाला",letters:"अ आ इ ई उ ऊ ऋ ॠ ऌ ए ऐ ओ औ अं अः क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह".split(" ")}
+};
+function renderAlphabet(){
+ const key=$("alphabet-language").value,set=alphabetSets[key],host=$("alphabet-grid");
+ $("alphabet-language-name").textContent=set.name;
+ host.replaceChildren();
+ set.letters.forEach((letter,index)=>{const cell=el("div","alphabet-letter",letter);cell.title=set.name+" · "+(index+1);host.append(cell);});
+}
+$("alphabet-language").addEventListener("change",renderAlphabet);
+renderAlphabet();
 $("dictionary-form").addEventListener("submit",async e=>{e.preventDefault();const word=$("dictionary-word").value.trim(),host=$("dictionary-result");host.textContent="Looking up…";try{const r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word)),d=await r.json();if(!r.ok||!Array.isArray(d))throw new Error(d.message||"No definition found.");host.replaceChildren(el("div","dictionary-word-title",d[0].word||word),el("div","dictionary-phonetic",d[0].phonetic||""));(d[0].meanings||[]).slice(0,4).forEach(m=>{const sec=el("div","dictionary-meaning");sec.append(el("strong","",m.partOfSpeech||"Meaning"));(m.definitions||[]).slice(0,3).forEach(x=>{sec.append(el("p","",x.definition||""));if(x.example)sec.append(el("p","dictionary-example","Example: "+x.example));});host.append(sec);});}catch(err){host.textContent=err.message||"Dictionary lookup failed."; }});
 $("flashcard-form").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("study_flashcards").insert({user_id:currentUser.id,front:$("card-front").value.trim(),back:$("card-back").value.trim()});if(error){notify(error.message);return;}e.target.reset();flashcards=await getRows("study_flashcards");renderFlashcards();notify("Flashcard saved.");});
 function showQuiz(){quizTopic=$("quiz-topic").value;quizQuestions=quizBank[quizTopic].map(x=>({q:x[0],opts:x[1],answer:x[2]}));quizIndex=0;quizScore=0;nextQuizQuestion();}
