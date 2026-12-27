@@ -334,3 +334,15 @@ body.profile-drawer-open{overflow:hidden!important}
 .alphabet-words-panel h3{margin:0 0 12px;color:#183153}
 #alphabet-words-list{display:flex;flex-wrap:wrap;gap:9px}
 .alphabet-word{padding:9px 13px;border-radius:10px;background:#edf4ff;color:#183153;font-weight:650}
+
+
+/* StudyHub maths and STEM calculator */
+.study-calculator{max-width:440px;margin:14px auto 0;padding:16px;border:1px solid #dce6f2;border-radius:18px;background:linear-gradient(160deg,#f8fbff,#edf3ff);box-shadow:0 8px 24px #203c6410}
+.study-calculator-display{width:100%;height:66px;margin-bottom:13px;padding:12px 15px;border:1px solid #cfdbeb;border-radius:12px;background:#fff;color:#172f58;text-align:right;font-size:27px;font-weight:750;letter-spacing:.5px}
+.study-calculator-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.study-calculator-grid button{min-height:53px;border:1px solid #d9e3f0;border-radius:12px;background:#fff;color:#203650;font-size:19px;font-weight:750;box-shadow:0 2px 5px #1a36500b}
+.study-calculator-grid button:active{transform:scale(.96);background:#e7efff}
+.study-calculator-grid .calc-special{background:#e6eefb;color:#24558f}
+.study-calculator-grid .calc-operator{background:#dce9ff;color:#1e55a3}
+.study-calculator-grid .calc-equals{background:linear-gradient(135deg,#3979f6,#2456d8);border-color:#2456d8;color:#fff}
+.study-calculator #study-calculator-status{min-height:18px;margin:11px 2px 0}
