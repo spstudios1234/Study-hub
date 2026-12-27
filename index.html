@@ -108,19 +108,24 @@
           <section class="panel feature-panel"><div class="panel-heading"><div><div class="eyebrow">FOCUS TIME</div><h2>Focus timer</h2></div><span class="panel-symbol">◷</span></div><div class="timer-display" id="timer-display">25:00</div><div class="form-row"><button id="timer-start" class="button button-primary" type="button">Start</button><button id="timer-reset" class="button button-quiet" type="button">Reset</button></div><p class="item-meta">Completed 25-minute sessions are saved to your progress.</p></section>
           <section class="panel feature-panel"><div class="panel-heading"><div><div class="eyebrow">QUICK REFERENCE</div><h2>Formula library</h2></div><span class="panel-symbol">ƒ</span></div><input id="formula-search" placeholder="Search formulas..."><div id="formula-list" class="item-list"></div></section>
           <section class="panel feature-panel"><div class="panel-heading"><div><div class="eyebrow">ENGLISH + മലയാളം</div><h2>English–Malayalam dictionary</h2></div><span class="panel-symbol">അ</span></div><form id="ml-dictionary-form" class="entry-form"><input id="ml-word" maxlength="80" placeholder="Enter an English word" required><button class="button button-primary" type="submit">Translate to Malayalam</button></form><div id="ml-result" class="dictionary-result"><p class="empty-state">Malayalam meaning will appear here.</p></div></section>
-          <section class="panel feature-panel">
-  <div class="panel-heading"><div><div class="eyebrow">LEARNING RESOURCES</div><h2>Kerala syllabus hub</h2></div><span class="panel-symbol">⌂</span></div>
-  <p class="item-meta">Open free textbooks, lessons, videos and practice materials directly from this Resources tab.</p>
-  <div class="resource-grid">
-    <a class="resource-link" href="https://samagra.kite.kerala.gov.in/" target="_blank" rel="noopener noreferrer"><strong>Samagra Plus</strong><br>Kerala syllabus videos, activities, quizzes and textbooks ↗</a>
-    <a class="resource-link" href="https://scert.kerala.gov.in/" target="_blank" rel="noopener noreferrer"><strong>SCERT Kerala</strong><br>State curriculum and textbooks ↗</a>
-    <a class="resource-link" href="https://kite.kerala.gov.in/" target="_blank" rel="noopener noreferrer"><strong>KITE Kerala</strong><br>Kerala education technology initiatives ↗</a>
-    <a class="resource-link" href="https://diksha.gov.in/" target="_blank" rel="noopener noreferrer"><strong>DIKSHA</strong><br>School lessons, videos and QR textbook resources ↗</a>
-    <a class="resource-link" href="https://epathshala.nic.in/" target="_blank" rel="noopener noreferrer"><strong>ePathshala</strong><br>Free digital textbooks and learning resources ↗</a>
-    <a class="resource-link" href="https://www.khanacademy.org/" target="_blank" rel="noopener noreferrer"><strong>Khan Academy</strong><br>Maths and Science lessons with practice ↗</a>
-    <a class="resource-link" href="https://ncert.nic.in/eresources.php?ln=en" target="_blank" rel="noopener noreferrer"><strong>NCERT eResources</strong><br>Educational videos and digital learning links ↗</a>
-    <a class="resource-link" href="https://nroer.gov.in/" target="_blank" rel="noopener noreferrer"><strong>NROER</strong><br>Open educational videos and interactive content ↗</a>
-    <a class="resource-link" href="https://www.swayamprabha.gov.in/" target="_blank" rel="noopener noreferrer"><strong>SWAYAM PRABHA</strong><br>Educational TV channels and recorded programmes ↗</a>
+          <section class="panel feature-panel resources-home-panel">
+  <div class="panel-heading"><div><div class="eyebrow">STUDYHUB RESOURCE LIBRARY</div><h2>Resources</h2></div><span class="panel-symbol">▤</span></div>
+  <p class="item-meta">Choose an icon to learn what each learning website offers. Open its website from the details page.</p>
+  <div class="resource-icon-grid" id="resource-icon-grid"><button type="button" class="resource-icon-card" data-resource="0"><span class="resource-icon">📚</span><strong>Samagra Plus</strong><small>View details</small></button>
+<button type="button" class="resource-icon-card" data-resource="1"><span class="resource-icon">🏫</span><strong>SCERT Kerala</strong><small>View details</small></button>
+<button type="button" class="resource-icon-card" data-resource="2"><span class="resource-icon">💻</span><strong>KITE Kerala</strong><small>View details</small></button>
+<button type="button" class="resource-icon-card" data-resource="3"><span class="resource-icon">🎓</span><strong>DIKSHA</strong><small>View details</small></button>
+<button type="button" class="resource-icon-card" data-resource="4"><span class="resource-icon">📖</span><strong>ePathshala</strong><small>View details</small></button>
+<button type="button" class="resource-icon-card" data-resource="5"><span class="resource-icon">➗</span><strong>Khan Academy</strong><small>View details</small></button>
+<button type="button" class="resource-icon-card" data-resource="6"><span class="resource-icon">📘</span><strong>NCERT eResources</strong><small>View details</small></button>
+<button type="button" class="resource-icon-card" data-resource="7"><span class="resource-icon">🌍</span><strong>NROER</strong><small>View details</small></button>
+<button type="button" class="resource-icon-card" data-resource="8"><span class="resource-icon">📺</span><strong>SWAYAM PRABHA</strong><small>View details</small></button></div>
+  <div class="resource-detail" id="resource-detail" hidden>
+    <button type="button" class="button button-secondary resource-back" id="resource-back">← All resources</button>
+    <div class="resource-detail-icon" id="resource-detail-icon"></div>
+    <h3 id="resource-detail-title"></h3>
+    <p id="resource-detail-description"></p>
+    <a class="button button-primary resource-visit" id="resource-detail-link" href="#" target="_blank" rel="noopener noreferrer">Open website ↗</a>
   </div>
 </section>
           <section class="panel feature-panel"><div class="panel-heading"><div><div class="eyebrow">LEARN TOGETHER</div><h2>Study Groups</h2></div><span class="panel-symbol">◎</span></div><form id="group-create-form" class="entry-form"><input id="group-name" maxlength="60" placeholder="New group name" required><button class="button button-primary" type="submit">Create group</button></form><form id="group-join-form" class="entry-form"><input id="group-code" maxlength="20" placeholder="Enter invite code" required><button class="button button-quiet" type="submit">Join with code</button></form><div id="group-list" class="item-list"></div></section>
