@@ -299,3 +299,10 @@ body.profile-drawer-open{overflow:hidden!important}
 .profile-drawer-tab.active{background:linear-gradient(135deg,#3979f6,#2456d8);color:#fff;box-shadow:0 4px 12px #02081755}
 .profile-drawer-pane[hidden]{display:none!important}
 .profile-button-photo{width:25px;height:25px;border-radius:50%;object-fit:cover;border:1px solid #8eadd2}
+
+
+/* Quick search across every StudyHub section */
+.section-search{display:block;width:100%;max-width:560px;margin:0 0 15px;padding:13px 16px;border:1px solid #d7e3f2;border-radius:13px;background:#fff;color:#17243a;font-size:14px;box-shadow:0 5px 16px #203c640b}
+.section-search:focus{outline:3px solid #2563eb20;border-color:#4b80e8}
+.section-search-copy{display:flex;flex-direction:column;min-width:0;gap:3px}
+.section-search-copy .section-tile-title{overflow-wrap:anywhere}
