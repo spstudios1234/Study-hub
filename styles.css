@@ -320,3 +320,10 @@ body.profile-drawer-open{overflow:hidden!important}
 .resource-detail p{color:#586981;line-height:1.6}
 .resource-visit{display:inline-flex;margin-top:12px;text-decoration:none}
 @media(max-width:520px){.resource-icon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-icon-card{min-height:120px}}
+
+/* Multiplication tables and multilingual alphabet explorer */
+.multiplication-table{margin-top:16px}
+.multiplication-table-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.multiplication-row{padding:11px 13px;border:1px solid #dce6f2;border-radius:10px;background:#f7faff;color:#183153;font-weight:650;text-align:center}
+.alphabet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:9px;margin-top:16px}
+.alphabet-letter{min-height:54px;display:grid;place-items:center;border:1px solid #dce6f2;border-radius:12px;background:linear-gradient(145deg,#fff,#f1f6ff);color:#183153;font-size:25px;font-weight:650}
