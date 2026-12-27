@@ -134,3 +134,5 @@
 .community-send-button:disabled{opacity:.55}
 .community-chat-safety-note{margin:0;padding:7px 12px 10px;text-align:center;background:#142b3b;color:#91aab8;font-size:9px}
 @media(max-width:520px){.community-lobby-card{padding:17px;gap:11px}.community-lobby-icon{width:48px;height:48px}.community-lobby-copy h3{font-size:19px}.community-chat-screen .community-public-feed{height:55vh;min-height:280px;padding:12px 9px}.community-chat-screen .community-message{width:92%}.community-chat-compose-footer{align-items:stretch}}
+
+.community-lobby-card{grid-column:1/-1}
