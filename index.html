@@ -41,13 +41,13 @@
 
       <section id="app-view" class="hidden">
         <nav id="studyhub-tabs" class="tab-nav" aria-label="StudyHub sections">
-          <button type="button" class="tab-button active" data-tab="home" aria-selected="true">Home</button>
-          <button type="button" class="tab-button" data-tab="study" aria-selected="false">Study</button>
-          <button type="button" class="tab-button" data-tab="exams" aria-selected="false">Exams</button>
-          <button type="button" class="tab-button" data-tab="stem" aria-selected="false">STEM & Maths</button>
-          <button type="button" class="tab-button" data-tab="writing" aria-selected="false">Writing</button>
-          <button type="button" class="tab-button" data-tab="community" aria-selected="false">Community</button>
-          <button type="button" class="tab-button" data-tab="resources" aria-selected="false">Resources</button>
+          <button type="button" class="tab-button active" data-tab="home" aria-selected="true" onclick="window.studyHubShowCategory && window.studyHubShowCategory('home')">Home</button>
+          <button type="button" class="tab-button" data-tab="study" aria-selected="false" onclick="window.studyHubShowCategory && window.studyHubShowCategory('study')">Study</button>
+          <button type="button" class="tab-button" data-tab="exams" aria-selected="false" onclick="window.studyHubShowCategory && window.studyHubShowCategory('exams')">Exams</button>
+          <button type="button" class="tab-button" data-tab="stem" aria-selected="false" onclick="window.studyHubShowCategory && window.studyHubShowCategory('stem')">STEM & Maths</button>
+          <button type="button" class="tab-button" data-tab="writing" aria-selected="false" onclick="window.studyHubShowCategory && window.studyHubShowCategory('writing')">Writing</button>
+          <button type="button" class="tab-button" data-tab="community" aria-selected="false" onclick="window.studyHubShowCategory && window.studyHubShowCategory('community')">Community</button>
+          <button type="button" class="tab-button" data-tab="resources" aria-selected="false" onclick="window.studyHubShowCategory && window.studyHubShowCategory('resources')">Resources</button>
         </nav>
         <p id="tab-description" class="tab-description" aria-live="polite">Your dashboard, tasks and quick notes.</p>
         <div class="dashboard-heading"><div><div class="eyebrow">STUDENT DASHBOARD</div><h1>Good to see you<span class="brand-accent">.</span></h1><p>Small steps today make a big difference tomorrow.</p></div><div class="date-chip" id="today-label"></div></div>
