@@ -180,6 +180,30 @@ $("task-form").addEventListener("submit",async e=>{e.preventDefault();const {err
 $("note-form").addEventListener("submit",async e=>{e.preventDefault();const tags=$("note-tags").value.split(",").map(x=>x.trim()).filter(Boolean);const {error}=await db.from("study_notes").insert({user_id:currentUser.id,title:$("note-title").value.trim(),subject:$("note-subject").value.trim(),tags,content:$("note-content").value.trim()});if(error){notify(error.message);return;}e.target.reset();notes=await getRows("study_notes");renderNotes();notify("Note saved.");});
 $("session-form").addEventListener("submit",async e=>{e.preventDefault();const a=$("session-start").value,b=$("session-end").value;if(!a||!b||new Date(b)<=new Date(a)){notify("Choose an end time after the start time.");return;}const {error}=await db.from("study_sessions").insert({user_id:currentUser.id,subject:$("session-subject").value.trim(),starts_at:new Date(a).toISOString(),ends_at:new Date(b).toISOString()});if(error){notify(error.message);return;}e.target.reset();sessions=await getRows("study_sessions","starts_at");renderSessions();notify("Study session added.");});
 
+const calculatorDisplay=$("study-calculator-display");
+const calculatorStatus=$("study-calculator-status");
+let calculatorExpression="";
+let calculatorFresh=true;
+function renderCalculator(){calculatorDisplay.value=calculatorExpression||"0";}
+document.querySelector(".study-calculator-grid").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-calc]");if(!button)return;
+ const key=button.dataset.calc;
+ if(key==="clear"){calculatorExpression="";calculatorFresh=true;calculatorStatus.textContent="Cleared";renderCalculator();return;}
+ if(key==="back"){calculatorExpression=calculatorExpression.slice(0,-1);calculatorFresh=false;renderCalculator();return;}
+ if(key==="="){
+  if(!calculatorExpression)return;
+  if(!/^[0-9+*/().%\\s-]+$/.test(calculatorExpression)){calculatorStatus.textContent="Invalid expression";return;}
+  try{const result=Function('"use strict";return ('+calculatorExpression+')')();if(!Number.isFinite(result))throw new Error("Math error");calculatorExpression=String(Number(result.toPrecision(12)));calculatorStatus.textContent="Result";calculatorFresh=true;renderCalculator();}
+  catch(error){calculatorStatus.textContent="Check the expression";}return;
+ }
+ if(key==="sqrt"){const value=Number(calculatorExpression);if(!calculatorExpression||value<0||!Number.isFinite(value)){calculatorStatus.textContent="Enter a non-negative number first";return;}calculatorExpression=String(Number(Math.sqrt(value).toPrecision(12)));calculatorStatus.textContent="Square root";calculatorFresh=true;renderCalculator();return;}
+ if(key==="percent"){const match=calculatorExpression.match(/(\\d+(?:\\.\\d+)?)$/);if(match){calculatorExpression=calculatorExpression.slice(0,-match[1].length)+String(Number(match[1])/100);renderCalculator();}return;}
+ if(key==="sign"){const value=Number(calculatorExpression);if(calculatorExpression&&Number.isFinite(value)){calculatorExpression=String(-value);renderCalculator();}return;}
+ if(key==="**"){const value=Number(calculatorExpression);if(calculatorExpression&&Number.isFinite(value)){calculatorExpression=String(value*value);calculatorStatus.textContent="Squared";calculatorFresh=true;renderCalculator();}return;}
+ if(calculatorFresh&&/^[0-9.]$/.test(key)){calculatorExpression="";calculatorFresh=false;}
+ if(key==="."&&calculatorExpression.split(/[+*/()%-]/).pop().includes("."))return;
+ calculatorExpression+=key;calculatorFresh=false;calculatorStatus.textContent="";renderCalculator();
+});
 const multiplicationButton=$("mult-table-generate");
 multiplicationButton.addEventListener("click",()=>{
  const number=Number($("mult-table-number").value),limit=Number($("mult-table-limit").value),host=$("mult-table-result");
