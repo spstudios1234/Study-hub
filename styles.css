@@ -236,3 +236,16 @@ main{flex:1 1 auto;min-height:0;overflow:hidden;padding-top:12px;padding-bottom:
 
 /* Required utility: toggle login and app screens correctly. */
 .hidden{display:none!important}
+
+
+/* Profile Pictures category */
+.profile-gallery-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
+.profile-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:13px;align-content:start}
+.profile-gallery-card{display:flex;align-items:center;flex-direction:column;gap:7px;padding:17px 12px;background:#f8faff;border:1px solid #e1e9f3;border-radius:16px;text-align:center;min-width:0}
+.profile-gallery-avatar{width:82px;height:82px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e7efff;border:3px solid #d5e3fb;color:#245fd8;font-size:30px;font-weight:800}
+.profile-gallery-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-gallery-initial{line-height:1}
+.profile-gallery-name{max-width:100%;overflow-wrap:anywhere;color:#1c2c43}
+.profile-gallery-username,.profile-gallery-level{font-size:11px;color:#718198;overflow-wrap:anywhere}
+.profile-gallery-you{font-size:10px;font-weight:800;color:#1d64cb;background:#e8f1ff;border-radius:20px;padding:4px 9px}
+@media(max-width:560px){.profile-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profile-gallery-card{padding:13px 8px}.profile-gallery-avatar{width:68px;height:68px}}
