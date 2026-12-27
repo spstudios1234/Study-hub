@@ -196,3 +196,7 @@ input:focus,textarea:focus,select:focus{background:#fff;border-color:#5487ee;box
  #studyhub-tabs .tab-button{flex:1 1 29%;font-size:11px;min-height:42px}
  .section-page-bar{align-items:flex-start}
 }
+
+/* Remove the legacy helper line so the new section hub stays compact */
+#app-view > #tab-description{display:none!important}
+.section-page-bar strong{color:#1d355b;font-size:16px;font-weight:800}
