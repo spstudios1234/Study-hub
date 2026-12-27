@@ -192,12 +192,12 @@ document.querySelector(".study-calculator-grid").addEventListener("click",event=
  if(key==="back"){calculatorExpression=calculatorExpression.slice(0,-1);calculatorFresh=false;renderCalculator();return;}
  if(key==="="){
   if(!calculatorExpression)return;
-  if(!/^[0-9+*/().%\\s-]+$/.test(calculatorExpression)){calculatorStatus.textContent="Invalid expression";return;}
+  if(!/^[0-9+*/().%\s-]+$/.test(calculatorExpression)){calculatorStatus.textContent="Invalid expression";return;}
   try{const result=Function('"use strict";return ('+calculatorExpression+')')();if(!Number.isFinite(result))throw new Error("Math error");calculatorExpression=String(Number(result.toPrecision(12)));calculatorStatus.textContent="Result";calculatorFresh=true;renderCalculator();}
   catch(error){calculatorStatus.textContent="Check the expression";}return;
  }
  if(key==="sqrt"){const value=Number(calculatorExpression);if(!calculatorExpression||value<0||!Number.isFinite(value)){calculatorStatus.textContent="Enter a non-negative number first";return;}calculatorExpression=String(Number(Math.sqrt(value).toPrecision(12)));calculatorStatus.textContent="Square root";calculatorFresh=true;renderCalculator();return;}
- if(key==="percent"){const match=calculatorExpression.match(/(\\d+(?:\\.\\d+)?)$/);if(match){calculatorExpression=calculatorExpression.slice(0,-match[1].length)+String(Number(match[1])/100);renderCalculator();}return;}
+ if(key==="percent"){const match=calculatorExpression.match(/(\d+(?:\.\d+)?)$/);if(match){calculatorExpression=calculatorExpression.slice(0,-match[1].length)+String(Number(match[1])/100);renderCalculator();}return;}
  if(key==="sign"){const value=Number(calculatorExpression);if(calculatorExpression&&Number.isFinite(value)){calculatorExpression=String(-value);renderCalculator();}return;}
  if(key==="**"){const value=Number(calculatorExpression);if(calculatorExpression&&Number.isFinite(value)){calculatorExpression=String(value*value);calculatorStatus.textContent="Squared";calculatorFresh=true;renderCalculator();}return;}
  if(calculatorFresh&&/^[0-9.]$/.test(key)){calculatorExpression="";calculatorFresh=false;}
