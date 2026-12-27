@@ -451,6 +451,7 @@ $("n-fn-run").addEventListener("click",()=>{try{const m=nVal("n-fn-m"),c=nVal("n
 /* StudyHub Community 3.0: profiles, friend-only messages, rooms, reports and notifications. */
 let c3FriendRows=[],c3ActiveRoom=null,c3Channels=[],c3RealtimeUser=null,c3SelectedAvatar=null,c3AvatarUrl="";
 const c3Status=(id,msg)=>{const n=$(id);if(n)n.textContent=msg;};
+const c3Avatar=(profile)=>{if(!profile?.avatar_url)return null;const img=el("img","community-avatar");img.src=profile.avatar_url;img.alt="";img.loading="lazy";return img;};
 const c3Report=(type,id)=>{$("c3-report-type").value=type;$("c3-report-id").value=id;$("c3-report-form").scrollIntoView({behavior:"smooth",block:"center"});notify("Report form prepared. Add a reason and submit.");};
 async function c3Profiles(ids){
  const unique=[...new Set((ids||[]).filter(Boolean))];
