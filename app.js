@@ -219,7 +219,11 @@ function renderDailyChallenge(){
  host.append(form);
 }
 const originalRefreshAllMore=refreshAll;
-refreshAll=async function(){await originalRefreshAllMore();try{await loadExtraFeatures();renderDailyChallenge();}catch(err){notify("Some extra tools could not load: "+err.message);}};
+refreshAll=async function(){
+ await originalRefreshAllMore();
+ renderDailyChallenge();
+ loadExtraFeatures().catch(err=>notify("Some extra tools could not load: "+err.message));
+};
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
 
