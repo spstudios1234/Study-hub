@@ -362,6 +362,21 @@
 
         
 <section class="panel feature-panel">
+ <div class="panel-heading"><div><div class="eyebrow">MATHS & STEM TOOL</div><h2>Calculator</h2><p class="item-meta">Basic calculations with decimals, brackets, percentages and square roots.</p></div><span class="panel-symbol">＋</span></div>
+ <div class="study-calculator">
+  <input id="study-calculator-display" class="study-calculator-display" type="text" inputmode="decimal" value="0" aria-label="Calculator display" readonly>
+  <div class="study-calculator-grid">
+   <button type="button" data-calc="clear" class="calc-special">AC</button><button type="button" data-calc="back" class="calc-special">⌫</button><button type="button" data-calc="percent" class="calc-special">%</button><button type="button" data-calc="/" class="calc-operator">÷</button>
+   <button type="button" data-calc="7">7</button><button type="button" data-calc="8">8</button><button type="button" data-calc="9">9</button><button type="button" data-calc="*" class="calc-operator">×</button>
+   <button type="button" data-calc="4">4</button><button type="button" data-calc="5">5</button><button type="button" data-calc="6">6</button><button type="button" data-calc="-" class="calc-operator">−</button>
+   <button type="button" data-calc="1">1</button><button type="button" data-calc="2">2</button><button type="button" data-calc="3">3</button><button type="button" data-calc="+" class="calc-operator">+</button>
+   <button type="button" data-calc="sqrt" class="calc-special">√</button><button type="button" data-calc="0">0</button><button type="button" data-calc=".">.</button><button type="button" data-calc="=" class="calc-equals">=</button>
+   <button type="button" data-calc="(">(</button><button type="button" data-calc=")">)</button><button type="button" data-calc="**" class="calc-operator">x²</button><button type="button" data-calc="sign" class="calc-special">±</button>
+  </div>
+  <p id="study-calculator-status" class="item-meta" aria-live="polite">Ready</p>
+ </div>
+</section>
+<section class="panel feature-panel">
  <div class="panel-heading"><div><div class="eyebrow">MATHS PRACTICE</div><h2>Multiplication Tables</h2><p class="item-meta">Choose a number and practise its table.</p></div><span class="panel-symbol">×</span></div>
  <div class="two-inputs"><label>Table number<input id="mult-table-number" type="number" min="1" max="30" value="2" step="1"></label><label>Up to multiplier<input id="mult-table-limit" type="number" min="1" max="20" value="10" step="1"></label></div>
  <button id="mult-table-generate" class="button button-primary" type="button">Show multiplication table</button>
