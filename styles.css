@@ -186,8 +186,6 @@ input:focus,textarea:focus,select:focus{background:#fff;border-color:#5487ee;box
 .section-back-button{flex:0 0 auto;border:0;border-radius:10px;padding:10px 13px;background:#245fd8;color:#fff;font-weight:750;cursor:pointer}
 .section-back-button:hover{background:#194db8}
 .section-page-title{margin:0;color:#1d355b;font-size:16px;font-weight:800}
-#app-view .section-page-active{display:block}
-#app-view .section-page-active.tab-hidden{display:block!important}
 @media(max-width:900px){.section-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){
  .section-tile-grid{grid-template-columns:1fr;gap:9px}
@@ -200,3 +198,11 @@ input:focus,textarea:focus,select:focus{background:#fff;border-color:#5487ee;box
 /* Remove the legacy helper line so the new section hub stays compact */
 #app-view > #tab-description{display:none!important}
 .section-page-bar strong{color:#1d355b;font-size:16px;font-weight:800}
+
+
+/* Strict single-page section navigation: never show hidden panels. */
+#app-view .panel.tab-hidden,
+#app-view .dashboard-heading.tab-hidden,
+#app-view .stats-grid.tab-hidden{display:none!important}
+#app-view #section-directory[hidden],
+#app-view .section-page-bar[hidden]{display:none!important}
