@@ -350,3 +350,237 @@ $("n-vec-run").addEventListener("click",()=>{try{const ax=nVal("n-vec-ax"),ay=nV
 $("n-mat-run").addEventListener("click",()=>{try{const a=nVal("n-mat-a"),b=nVal("n-mat-b"),c=nVal("n-mat-c"),d=nVal("n-mat-d"),det=a*d-b*c;if(det===0){nOut("n-mat-result","Determinant = 0. The matrix has no inverse.");return}nOut("n-mat-result","Determinant = "+det+"\nInverse = [ "+(d/det).toFixed(5)+"  "+(-b/det).toFixed(5)+" ; "+(-c/det).toFixed(5)+"  "+(a/det).toFixed(5)+" ]")}catch(e){nOut("n-mat-result",e.message)}});
 $("n-quart-run").addEventListener("click",()=>{try{const a=$("n-quart-values").value.split(",").map(x=>Number(x.trim()));if(!a.length||a.some(x=>!Number.isFinite(x))||$("n-quart-values").value.trim()==="")throw Error("Enter comma-separated numbers.");a.sort((x,y)=>x-y);const med=x=>{const m=Math.floor(x.length/2);return x.length%2?x[m]:(x[m-1]+x[m])/2};const mid=Math.floor(a.length/2),lower=a.slice(0,mid),upper=a.slice(Math.ceil(a.length/2));nOut("n-quart-result","Minimum: "+a[0]+" • Q1: "+(lower.length?med(lower):"—")+" • Median: "+med(a)+" • Q3: "+(upper.length?med(upper):"—")+" • Maximum: "+a[a.length-1]+"\nRange: "+(a[a.length-1]-a[0])+" (median-of-halves method).")}catch(e){nOut("n-quart-result",e.message)}});
 $("n-fn-run").addEventListener("click",()=>{try{const m=nVal("n-fn-m"),c=nVal("n-fn-c"),start=nVal("n-fn-start"),end=nVal("n-fn-end");if(!Number.isInteger(start)||!Number.isInteger(end)||end<start||end-start>20)throw Error("Use whole-number x values with end ≥ start and no more than 21 rows.");const rows=[];for(let x=start;x<=end;x++)rows.push("x = "+x+" → y = "+(m*x+c));nOut("n-fn-result","y = mx + c\n"+rows.join("\n"))}catch(e){nOut("n-fn-result",e.message)}});
+
+
+/* StudyHub Community 3.0: profiles, friend-only messages, rooms, reports and notifications. */
+let c3FriendRows=[],c3ActiveRoom=null,c3Channels=[],c3RealtimeUser=null;
+const c3Status=(id,msg)=>{const n=$(id);if(n)n.textContent=msg;};
+const c3Report=(type,id)=>{$("c3-report-type").value=type;$("c3-report-id").value=id;$("c3-report-form").scrollIntoView({behavior:"smooth",block:"center"});notify("Report form prepared. Add a reason and submit.");};
+async function c3Profiles(ids){
+ const unique=[...new Set((ids||[]).filter(Boolean))];
+ if(!unique.length)return [];
+ const {data,error}=await db.from("study_profiles").select("user_id,username,display_name,class_level").in("user_id",unique);
+ if(error)throw error;
+ return data||[];
+}
+async function c3LoadProfile(){
+ const {data,error}=await db.from("study_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
+ if(error)throw error;
+ if(data){
+  $("c3-username").value=data.username;$("c3-display-name").value=data.display_name;
+  $("c3-class").value=data.class_level||"";$("c3-bio").value=data.bio||"";
+  c3Status("c3-profile-status","Profile saved as @"+data.username+".");
+ }else{
+  $("c3-username").value="";$("c3-display-name").value="";
+  $("c3-class").value="";$("c3-bio").value="";
+  c3Status("c3-profile-status","Create a profile to appear in the student directory.");
+ }
+}
+async function c3LoadFriends(){
+ const {data,error}=await db.from("study_friend_requests").select("id,requester_id,recipient_id,status,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error)throw error;
+ c3FriendRows=data||[];
+ const ids=c3FriendRows.flatMap(x=>[x.requester_id,x.recipient_id]);
+ const profiles=await c3Profiles(ids),byId=new Map(profiles.map(p=>[p.user_id,p]));
+ const reqHost=$("c3-requests"),friendHost=$("c3-friends"),select=$("c3-dm-friend");
+ reqHost.replaceChildren();friendHost.replaceChildren();
+ const old=select.value;select.replaceChildren(new Option("Choose a friend",""));
+ const friends=c3FriendRows.filter(x=>x.status==="accepted").map(x=>x.requester_id===currentUser.id?x.recipient_id:x.requester_id);
+ [...new Set(friends)].forEach(id=>{const p=byId.get(id);if(!p)return;select.append(new Option((p.display_name||p.username)+" (@"+p.username+")",id));});
+ if([...select.options].some(o=>o.value===old))select.value=old;
+ const incoming=c3FriendRows.filter(x=>x.recipient_id===currentUser.id&&x.status==="pending");
+ const outgoing=c3FriendRows.filter(x=>x.requester_id===currentUser.id&&x.status==="pending");
+ if(!incoming.length&&!outgoing.length)reqHost.append(el("p","empty-state","No pending friend requests."));
+ incoming.forEach(x=>{
+  const p=byId.get(x.requester_id),row=el("div","item"),main=el("div","item-main");
+  main.append(el("div","item-title",(p?.display_name||"Student")+" (@"+(p?.username||"unknown")+")"));
+  const accept=el("button","button button-primary","Accept"),decline=el("button","button button-quiet","Decline");
+  accept.addEventListener("click",async()=>{accept.disabled=decline.disabled=true;const {error}=await db.from("study_friend_requests").update({status:"accepted",updated_at:new Date().toISOString()}).eq("id",x.id);if(error)notify(error.message);else{notify("Friend request accepted.");await c3LoadFriends();await c3LoadNotifications();}});
+  decline.addEventListener("click",async()=>{decline.disabled=accept.disabled=true;const {error}=await db.from("study_friend_requests").update({status:"declined",updated_at:new Date().toISOString()}).eq("id",x.id);if(error)notify(error.message);else await c3LoadFriends();});
+  row.append(main,accept,decline);reqHost.append(row);
+ });
+ outgoing.forEach(x=>{const p=byId.get(x.recipient_id);reqHost.append(el("div","item","Request sent to @"+(p?.username||"student")+" · waiting for reply"));});
+ const uniqueFriends=[...new Set(friends)];
+ if(!uniqueFriends.length)friendHost.append(el("p","empty-state","No friends yet. Find a student by username above."));
+ uniqueFriends.forEach(id=>{const p=byId.get(id);if(!p)return;const row=el("div","item"),main=el("div","item-main");main.append(el("div","item-title",(p.display_name||p.username)+" · @"+p.username),el("div","item-meta",p.class_level||"StudyHub student"));const message=el("button","button button-quiet","Message");message.addEventListener("click",()=>{select.value=id;select.dispatchEvent(new Event("change"));$("c3-dm-form").scrollIntoView({behavior:"smooth",block:"center"});});row.append(main,message);friendHost.append(row);});
+}
+async function c3LoadDirectMessages(){
+ const friendId=$("c3-dm-friend").value,host=$("c3-dm-messages");host.replaceChildren();
+ if(!friendId){host.append(el("p","empty-state","Choose an accepted friend to open your private conversation."));return;}
+ const filter="and(sender_id.eq."+currentUser.id+",recipient_id.eq."+friendId+"),and(sender_id.eq."+friendId+",recipient_id.eq."+currentUser.id+")";
+ const {data,error}=await db.from("study_direct_messages").select("id,sender_id,recipient_id,body,created_at").or(filter).order("created_at",{ascending:true}).limit(60);
+ if(error){host.append(el("p","item-meta","Messages unavailable: "+error.message));return;}
+ const profiles=await c3Profiles((data||[]).map(m=>m.sender_id)),byId=new Map(profiles.map(p=>[p.user_id,p]));
+ if(!data?.length)host.append(el("p","empty-state","No messages yet. Keep the conversation focused on learning."));
+ (data||[]).forEach(m=>{
+  const row=el("div","community-message"+(m.sender_id===currentUser.id?" mine":""));
+  row.append(el("div","item-meta",(m.sender_id===currentUser.id?"You":byId.get(m.sender_id)?.display_name||"Friend")+" · "+new Date(m.created_at).toLocaleString()),el("div","community-message-body",m.body));
+  const report=el("button","icon-button","Report");report.addEventListener("click",()=>c3Report("message",m.id));row.append(report);host.append(row);
+ });
+ host.scrollTop=host.scrollHeight;
+}
+async function c3LoadNotifications(){
+ const {data,error}=await db.from("study_community_notifications").select("id,kind,title,body,target_type,target_id,read_at,created_at").order("created_at",{ascending:false}).limit(40);
+ if(error)throw error;
+ const host=$("c3-notifications");host.replaceChildren();const rows=data||[];
+ $("c3-unread-count").textContent=String(rows.filter(x=>!x.read_at).length);
+ if(!rows.length)host.append(el("p","empty-state","You're all caught up."));
+ rows.forEach(n=>{
+  const row=el("div","item"+(!n.read_at?" notification-unread":"")),main=el("div","item-main");
+  main.append(el("div","item-title",n.title),el("div","item-meta",n.body+" · "+new Date(n.created_at).toLocaleString()));
+  row.append(main);
+  if(!n.read_at){const read=el("button","button button-quiet","Mark read");read.addEventListener("click",async()=>{const {error}=await db.from("study_community_notifications").update({read_at:new Date().toISOString()}).eq("id",n.id);if(error)notify(error.message);else await c3LoadNotifications();});row.append(read);}
+  host.append(row);
+ });
+}
+async function c3LoadTeachers(){
+ const [teachers,requests]=await Promise.all([
+  db.from("study_verified_teachers").select("user_id,display_name,subject,verified_at").order("display_name"),
+  db.from("study_teacher_verification_requests").select("status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(1)
+ ]);
+ if(teachers.error)throw teachers.error;if(requests.error)throw requests.error;
+ const host=$("c3-teacher-list");host.replaceChildren();
+ if(!teachers.data?.length)host.append(el("p","empty-state","No teacher accounts have been verified yet."));
+ (teachers.data||[]).forEach(t=>{const row=el("div","item"),main=el("div","item-main");main.append(el("div","item-title","✓ "+t.display_name),el("div","item-meta",t.subject||"Verified educator"));row.append(main);host.append(row);});
+ if(requests.data?.length)c3Status("c3-teacher-status","Your latest request status: "+requests.data[0].status+".");
+}
+async function c3LoadRooms(){
+ const [rooms,members]=await Promise.all([
+  db.from("study_live_rooms").select("id,host_id,title,subject,description,starts_at,status,created_at").order("created_at",{ascending:false}).limit(40),
+  db.from("study_live_room_members").select("room_id").eq("user_id",currentUser.id)
+ ]);
+ if(rooms.error)throw rooms.error;if(members.error)throw members.error;
+ const joined=new Set((members.data||[]).map(x=>x.room_id)),host=$("c3-room-list");host.replaceChildren();
+ const rows=rooms.data||[];
+ if(!rows.length)host.append(el("p","empty-state","No open study rooms yet. Create one to start a study session."));
+ rows.forEach(room=>{
+  const row=el("div","item"),main=el("div","item-main");
+  main.append(el("div","item-title",room.title),el("div","item-meta",[room.subject,room.description,room.starts_at?new Date(room.starts_at).toLocaleString():"Open now"].filter(Boolean).join(" · ")));
+  const action=el("button","button button-primary",joined.has(room.id)?"Open room":"Join room");
+  action.addEventListener("click",async()=>{
+   if(!joined.has(room.id)){const {error}=await db.from("study_live_room_members").insert({room_id:room.id,user_id:currentUser.id});if(error&&error.code!=="23505"){notify(error.message);return;}}
+   await c3OpenRoom(room);
+   await c3LoadRooms();
+  });
+  row.append(main,action);
+  const report=el("button","icon-button","Report");report.addEventListener("click",()=>c3Report("room",room.id));row.append(report);
+  if(room.host_id===currentUser.id&&room.status==="open"){const close=el("button","button button-quiet","Close room");close.addEventListener("click",async()=>{const {error}=await db.from("study_live_rooms").update({status:"closed"}).eq("id",room.id);if(error)notify(error.message);else{notify("Room closed.");await c3LoadRooms();}});row.append(close);}
+  host.append(row);
+ });
+ if(c3ActiveRoom&&!joined.has(c3ActiveRoom.id)){c3ActiveRoom=null;$("c3-room-active").hidden=true;}
+}
+async function c3OpenRoom(room){
+ c3ActiveRoom=room;$("c3-room-active").hidden=false;$("c3-room-active-title").textContent=room.title+" · Study room";
+ $("c3-room-close").hidden=room.host_id!==currentUser.id;
+ await c3LoadRoomMessages();
+}
+async function c3LoadRoomMessages(){
+ const host=$("c3-room-messages");host.replaceChildren();
+ if(!c3ActiveRoom)return;
+ const {data,error}=await db.from("study_live_room_messages").select("id,sender_id,body,created_at").eq("room_id",c3ActiveRoom.id).order("created_at",{ascending:true}).limit(80);
+ if(error){host.append(el("p","item-meta","Room messages unavailable: "+error.message));return;}
+ const profiles=await c3Profiles((data||[]).map(x=>x.sender_id)),byId=new Map(profiles.map(p=>[p.user_id,p]));
+ if(!data?.length)host.append(el("p","empty-state","Say hello and share what you are revising."));
+ (data||[]).forEach(m=>{const row=el("div","community-message"+(m.sender_id===currentUser.id?" mine":""));row.append(el("div","item-meta",(m.sender_id===currentUser.id?"You":byId.get(m.sender_id)?.display_name||"Student")+" · "+new Date(m.created_at).toLocaleTimeString()),el("div","community-message-body",m.body));const report=el("button","icon-button","Report");report.addEventListener("click",()=>c3Report("message",m.id));row.append(report);host.append(row);});
+ host.scrollTop=host.scrollHeight;
+}
+async function c3LoadAll(){
+ if(!currentUser)return;
+ await Promise.all([c3LoadProfile(),c3LoadFriends(),c3LoadNotifications(),c3LoadTeachers(),c3LoadRooms()]);
+ await c3LoadDirectMessages();
+ c3StartRealtime();
+}
+function c3StartRealtime(){
+ if(c3RealtimeUser===currentUser.id&&c3Channels.length)return;
+ c3Channels.forEach(ch=>db.removeChannel(ch));c3Channels=[];
+ c3RealtimeUser=currentUser.id;
+ const channel=db.channel("studyhub-community-"+currentUser.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"study_friend_requests"},()=>{c3LoadFriends().catch(e=>notify(e.message));c3LoadNotifications().catch(()=>{});})
+  .on("postgres_changes",{event:"*",schema:"public",table:"study_direct_messages"},()=>{if($("c3-dm-friend").value)c3LoadDirectMessages();c3LoadNotifications().catch(()=>{});})
+  .on("postgres_changes",{event:"*",schema:"public",table:"study_community_notifications",filter:"user_id=eq."+currentUser.id},()=>c3LoadNotifications().catch(()=>{}))
+  .on("postgres_changes",{event:"*",schema:"public",table:"study_group_posts"},()=>{loadGroups().catch(e=>notify(e.message));c3LoadNotifications().catch(()=>{});})
+  .on("postgres_changes",{event:"*",schema:"public",table:"study_live_room_messages"},()=>{if(c3ActiveRoom)c3LoadRoomMessages();c3LoadNotifications().catch(()=>{});})
+  .subscribe(status=>{c3Status("c3-live-status",status==="SUBSCRIBED"?"Live community updates connected.":"Live updates: "+status+". You can still refresh or reopen the page.");});
+ c3Channels.push(channel);
+}
+$("c3-profile-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const username=$("c3-username").value.trim().toLowerCase(),display_name=$("c3-display-name").value.trim(),bio=$("c3-bio").value.trim();
+ if(!/^[a-z0-9_]{3,20}$/.test(username)){notify("Username must be 3–20 lowercase letters, numbers or underscores.");return;}
+ if(!display_name){notify("Enter a display name.");return;}
+ const {error}=await db.from("study_profiles").upsert({user_id:currentUser.id,username,display_name,bio,class_level:$("c3-class").value.trim(),updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ if(error){notify(error.code==="23505"?"That username is already taken. Choose another.":error.message);return;}
+ notify("Student profile saved.");await c3LoadProfile();
+});
+$("c3-friend-form").addEventListener("submit",async e=>{
+ e.preventDefault();const username=$("c3-friend-username").value.trim().toLowerCase();
+ if(username.length<3){notify("Enter a valid username.");return;}
+ const {data:person,error}=await db.from("study_profiles").select("user_id,username,display_name").eq("username",username).maybeSingle();
+ if(error){notify(error.message);return;}if(!person){notify("No student profile found for that username.");return;}
+ if(person.user_id===currentUser.id){notify("You cannot add yourself.");return;}
+ const {data:existing}=await db.from("study_friend_requests").select("id,status,requester_id,recipient_id").or("and(requester_id.eq."+currentUser.id+",recipient_id.eq."+person.user_id+"),and(requester_id.eq."+person.user_id+",recipient_id.eq."+currentUser.id+")").limit(1);
+ if(existing?.some(x=>x.status==="accepted")){notify("You are already friends.");return;}
+ if(existing?.some(x=>x.status==="pending")){notify("A friend request is already pending.");return;}
+ if(existing?.some(x=>x.status==="declined")){notify("This request was previously declined. Try another student.");return;}
+ const {error:insertError}=await db.from("study_friend_requests").insert({requester_id:currentUser.id,recipient_id:person.user_id});
+ if(insertError){notify(insertError.message);return;}
+ e.target.reset();notify("Friend request sent to @"+person.username+".");await c3LoadFriends();
+});
+$("c3-dm-friend").addEventListener("change",()=>c3LoadDirectMessages());
+$("c3-dm-form").addEventListener("submit",async e=>{
+ e.preventDefault();const recipient_id=$("c3-dm-friend").value,body=$("c3-dm-text").value.trim();
+ if(!recipient_id){notify("Choose an accepted friend first.");return;}if(!body)return;
+ const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+ const {error}=await db.from("study_direct_messages").insert({sender_id:currentUser.id,recipient_id,body});
+ button.disabled=false;if(error){notify(error.message);return;}
+ $("c3-dm-text").value="";await c3LoadDirectMessages();
+});
+$("c3-room-form").addEventListener("submit",async e=>{
+ e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+ const {data,error}=await db.from("study_live_rooms").insert({host_id:currentUser.id,title:$("c3-room-title").value.trim(),subject:$("c3-room-subject").value.trim(),description:$("c3-room-description").value.trim(),starts_at:$("c3-room-start").value?new Date($("c3-room-start").value).toISOString():null}).select("id,host_id,title,subject,description,starts_at,status,created_at").single();
+ if(error){button.disabled=false;notify(error.message);return;}
+ const joined=await db.from("study_live_room_members").insert({room_id:data.id,user_id:currentUser.id});
+ button.disabled=false;if(joined.error){notify("Room created, but could not join it: "+joined.error.message);return;}
+ e.target.reset();await c3OpenRoom(data);await c3LoadRooms();notify("Study room created.");
+});
+$("c3-room-message-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!c3ActiveRoom)return;const body=$("c3-room-message").value.trim();if(!body)return;
+ const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+ const {error}=await db.from("study_live_room_messages").insert({room_id:c3ActiveRoom.id,sender_id:currentUser.id,body});
+ button.disabled=false;if(error){notify(error.message);return;}
+ $("c3-room-message").value="";await c3LoadRoomMessages();
+});
+$("c3-room-leave").addEventListener("click",async()=>{
+ if(!c3ActiveRoom)return;const {error}=await db.from("study_live_room_members").delete().eq("room_id",c3ActiveRoom.id).eq("user_id",currentUser.id);
+ if(error){notify(error.message);return;}c3ActiveRoom=null;$("c3-room-active").hidden=true;await c3LoadRooms();
+});
+$("c3-room-close").addEventListener("click",async()=>{
+ if(!c3ActiveRoom||c3ActiveRoom.host_id!==currentUser.id)return;
+ const {error}=await db.from("study_live_rooms").update({status:"closed"}).eq("id",c3ActiveRoom.id);
+ if(error){notify(error.message);return;}c3ActiveRoom=null;$("c3-room-active").hidden=true;await c3LoadRooms();notify("Study room closed.");
+});
+$("c3-report-form").addEventListener("submit",async e=>{
+ e.preventDefault();const raw=$("c3-report-id").value.trim();
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(raw)){notify("Enter a valid content ID. Use a Report button when available.");return;}
+ const {error}=await db.from("study_community_reports").insert({reporter_id:currentUser.id,target_type:$("c3-report-type").value,target_id:raw,reason:$("c3-report-reason").value,details:$("c3-report-details").value.trim()});
+ if(error){notify(error.message);return;}e.target.reset();c3Status("c3-report-status","Report submitted privately. Thank you.");notify("Report submitted.");
+});
+$("c3-teacher-form").addEventListener("submit",async e=>{
+ e.preventDefault();const {data:existing}=await db.from("study_teacher_verification_requests").select("id,status").eq("user_id",currentUser.id).eq("status","pending").limit(1);
+ if(existing?.length){notify("You already have a pending verification request.");return;}
+ const {error}=await db.from("study_teacher_verification_requests").insert({user_id:currentUser.id,display_name:$("c3-teacher-name").value.trim(),school_name:$("c3-teacher-school").value.trim(),subject:$("c3-teacher-subject").value.trim(),note:$("c3-teacher-note").value.trim()});
+ if(error){notify(error.message);return;}e.target.reset();notify("Verification request submitted for manual review.");await c3LoadTeachers();
+});
+$("c3-ai-form").addEventListener("submit",e=>{
+ e.preventDefault();const topic=$("c3-ai-topic").value.trim(),mode=$("c3-ai-mode").value;
+ const tasks={explain:"Explain the topic in simple steps, define key terms, give one everyday example, and check my understanding with one short question.",quiz:"Create a 5-question practice quiz on this topic. Ask one question at a time, wait for my answer, then explain the solution.",revision:"Create a realistic 3-day revision plan with short study blocks, practice questions and breaks. Do not assume I can study all day.",examples:"Give three worked examples from easy to challenging. Show each step and explain why it is used.",malayalam:"Explain this topic in simple Malayalam, keeping important scientific and mathematical terms in English where useful."};
+ const prompt="You are a safe, encouraging school study assistant. Help me learn rather than just copy answers. Topic: "+topic+". Task: "+tasks[mode]+" Use accurate age-appropriate explanations and ask me to try a step myself.";
+ const box=el("div","item"),text=el("p","item-meta",prompt),copy=el("button","button button-primary","Copy study prompt");
+ copy.addEventListener("click",()=>navigator.clipboard?.writeText(prompt).then(()=>notify("Study prompt copied.")).catch(()=>notify("Copy is unavailable in this browser.")));
+ box.append(text,copy);$("c3-ai-output").replaceChildren(box);
+});
+const c3PreviousRefresh=refreshAll;
+refreshAll=async function(){
+ await c3PreviousRefresh();
+ try{await c3LoadAll();}catch(err){c3Status("c3-live-status","Community could not load: "+(err.message||"Try refreshing."));}
+};
