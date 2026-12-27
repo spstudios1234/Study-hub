@@ -145,7 +145,13 @@ const $=id=>document.getElementById(id);
   });
   let initial="home";try{const saved=sessionStorage.getItem("studyhub-active-tab");if(buttons.some(b=>b.dataset.tab===saved))initial=saved}catch{}
   showDirectory(initial);
-  window.studyHubShowCategory=tab=>showDirectory(tab);
+  window.studyHubShowCategory=tab=>{
+    showDirectory(tab);
+    if(tab==="resources"){
+      const resourcePanel=panels.find(p=>p.dataset.tab==="resources"&&/resources/i.test(titleOf(p)));
+      if(resourcePanel)openPanel(resourcePanel);
+    }
+  };
   window.studyHubOpenSection=(tab,match)=>{showDirectory(tab);const p=panels.find(x=>x.dataset.tab===tab&&match(titleOf(x)));if(p)openPanel(p);};
 })();
 
