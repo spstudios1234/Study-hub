@@ -419,6 +419,41 @@ async function c3LoadDirectMessages(){
  });
  host.scrollTop=host.scrollHeight;
 }
+
+async function c3LoadPublicChat(){
+ const host=$("c3-public-chat-messages");
+ if(!host)return;
+ const wasNearBottom=host.scrollHeight-host.scrollTop-host.clientHeight<120;
+ const {data,error}=await db.from("study_community_chat_messages").select("id,user_id,body,created_at").order("created_at",{ascending:false}).limit(100);
+ host.replaceChildren();
+ if(error){host.append(el("p","item-meta","Community chat unavailable: "+error.message));c3Status("c3-public-chat-status","Unavailable");return;}
+ const rows=(data||[]).reverse();
+ const profiles=await c3Profiles(rows.map(m=>m.user_id)),byId=new Map(profiles.map(p=>[p.user_id,p]));
+ if(!rows.length)host.append(el("p","empty-state","No messages yet. Start with a helpful study question or idea."));
+ rows.forEach(m=>{
+  const profile=byId.get(m.user_id),row=el("article","community-message"+(m.user_id===currentUser.id?" mine":""));
+  const header=el("div","community-message-header");
+  header.append(el("span","community-username","@"+(profile?.username||"student")));
+  header.append(el("span","community-display-name",profile?.display_name||"StudyHub student"));
+  header.append(el("time","community-message-time",new Date(m.created_at).toLocaleString()));
+  row.append(header,el("div","community-message-body",m.body));
+  const actions=el("div","community-message-actions");
+  const report=el("button","icon-button","Report");
+  report.type="button";report.addEventListener("click",()=>c3Report("message",m.id));actions.append(report);
+  if(m.user_id===currentUser.id){
+   const remove=el("button","icon-button","Delete");
+   remove.type="button";remove.addEventListener("click",async()=>{
+    if(!confirm("Delete this message?"))return;
+    const {error}=await db.from("study_community_chat_messages").delete().eq("id",m.id).eq("user_id",currentUser.id);
+    if(error)notify(error.message);else await c3LoadPublicChat();
+   });actions.append(remove);
+  }
+  row.append(actions);host.append(row);
+ });
+ if(wasNearBottom||rows.length===1)host.scrollTop=host.scrollHeight;
+ c3Status("c3-public-chat-status","● Live chat");
+}
+
 async function c3LoadNotifications(){
  const {data,error}=await db.from("study_community_notifications").select("id,kind,title,body,target_type,target_id,read_at,created_at").order("created_at",{ascending:false}).limit(40);
  if(error)throw error;
@@ -487,7 +522,7 @@ async function c3LoadRoomMessages(){
 }
 async function c3LoadAll(){
  if(!currentUser)return;
- await Promise.all([c3LoadProfile(),c3LoadFriends(),c3LoadNotifications(),c3LoadTeachers(),c3LoadRooms()]);
+ await Promise.all([c3LoadProfile(),c3LoadFriends(),c3LoadPublicChat(),c3LoadNotifications(),c3LoadTeachers(),c3LoadRooms()]);
  await c3LoadDirectMessages();
  c3StartRealtime();
 }
@@ -496,6 +531,7 @@ function c3StartRealtime(){
  c3Channels.forEach(ch=>db.removeChannel(ch));c3Channels=[];
  c3RealtimeUser=currentUser.id;
  const channel=db.channel("studyhub-community-"+currentUser.id)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"study_community_chat_messages"},()=>c3LoadPublicChat().catch(e=>c3Status("c3-public-chat-status","Refresh needed")))
   .on("postgres_changes",{event:"*",schema:"public",table:"study_friend_requests"},()=>{c3LoadFriends().catch(e=>notify(e.message));c3LoadNotifications().catch(()=>{});})
   .on("postgres_changes",{event:"*",schema:"public",table:"study_direct_messages"},()=>{if($("c3-dm-friend").value)c3LoadDirectMessages();c3LoadNotifications().catch(()=>{});})
   .on("postgres_changes",{event:"*",schema:"public",table:"study_community_notifications",filter:"user_id=eq."+currentUser.id},()=>c3LoadNotifications().catch(()=>{}))
@@ -527,6 +563,23 @@ $("c3-friend-form").addEventListener("submit",async e=>{
  if(insertError){notify(insertError.message);return;}
  e.target.reset();notify("Friend request sent to @"+person.username+".");await c3LoadFriends();
 });
+
+$("c3-public-chat-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const body=$("c3-public-chat-text").value.trim();
+ if(!body)return;
+ const {data:profile,error:profileError}=await db.from("study_profiles").select("user_id").eq("user_id",currentUser.id).maybeSingle();
+ if(profileError){notify(profileError.message);return;}
+ if(!profile){notify("Create your student username in Student profile before posting.");$("c3-profile-form").scrollIntoView({behavior:"smooth",block:"center"});return;}
+ const button=e.currentTarget.querySelector('button[type="submit"]');
+ button.disabled=true;
+ const {error}=await db.from("study_community_chat_messages").insert({user_id:currentUser.id,body});
+ button.disabled=false;
+ if(error){notify(error.message);return;}
+ $("c3-public-chat-text").value="";
+ await c3LoadPublicChat();
+});
+
 $("c3-dm-friend").addEventListener("change",()=>c3LoadDirectMessages());
 $("c3-dm-form").addEventListener("submit",async e=>{
  e.preventDefault();const recipient_id=$("c3-dm-friend").value,body=$("c3-dm-text").value.trim();
