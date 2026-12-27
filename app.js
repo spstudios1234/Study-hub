@@ -816,20 +816,40 @@ refreshAll=async function(){
 };
 
 
-// Profile button: open a compact dark-blue account drawer over the current page.
+// Profile button: compact account drawer with separate Profile, Friends and Pictures tabs.
 (function initProfileDrawer(){
  const button=$("profile-btn"),overlay=$("profile-overlay"),content=$("profile-drawer-content");
  if(!button||!overlay||!content)return;
  const profileSection=$("c3-profile-form")?.closest(".community-section");
  const friendsSection=$("c3-friend-form")?.closest(".community-section");
  const gallerySection=$("profile-gallery-grid")?.closest("section.panel");
- [profileSection,friendsSection,gallerySection].filter(Boolean).forEach(section=>content.append(section));
+ const sections=[profileSection,friendsSection,gallerySection];
+ const names=["Profile","Friends","Pictures"];
+ const panes=sections.map((section,index)=>{
+  const pane=document.createElement("div");pane.className="profile-drawer-pane";pane.dataset.profilePane=String(index);
+  if(section)pane.append(section);
+  content.append(pane);return pane;
+ });
+ const tabs=document.createElement("nav");tabs.className="profile-drawer-tabs";tabs.setAttribute("aria-label","Profile pages");
+ names.forEach((name,index)=>{
+  const tab=document.createElement("button");tab.type="button";tab.className="profile-drawer-tab";tab.textContent=name;tab.setAttribute("aria-selected",String(index===0));
+  tab.addEventListener("click",()=>select(index));tabs.append(tab);
+ });
+ content.prepend(tabs);
+ function select(index){
+  panes.forEach((pane,i)=>pane.hidden=i!==index);
+  [...tabs.children].forEach((tab,i)=>{tab.classList.toggle("active",i===index);tab.setAttribute("aria-selected",String(i===index));});
+  if(index===2)loadProfileGallery().catch(()=>{});
+ }
  function updateTitle(){
   const username=$("c3-username")?.value?.trim();
   $("profile-drawer-username").textContent=username?"@"+username:"Set your username below";
+  const avatar=$("c3-avatar-preview")?.src;
+  const icon=$("profile-btn")?.querySelector(".profile-button-label");
+  if(icon&&avatar){let img=$("profile-btn-photo");if(!img){img=document.createElement("img");img.id="profile-btn-photo";img.alt="";img.className="profile-button-photo";button.prepend(img);}img.src=avatar;}
  }
  function open(){
-  updateTitle();overlay.classList.remove("hidden");overlay.setAttribute("aria-hidden","false");
+  select(0);updateTitle();overlay.classList.remove("hidden");overlay.setAttribute("aria-hidden","false");
   document.body.classList.add("profile-drawer-open");
   if(currentUser)c3LoadAll().then(updateTitle).catch(err=>notify("Profile could not load: "+err.message));
  }
@@ -841,5 +861,7 @@ refreshAll=async function(){
  $("profile-drawer-close").addEventListener("click",close);
  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.classList.contains("hidden"))close();});
- $("c3-profile-form")?.addEventListener("submit",()=>setTimeout(updateTitle,500));
+ $("c3-profile-form")?.addEventListener("submit",()=>setTimeout(updateTitle,600));
+ $("c3-avatar-file")?.addEventListener("change",()=>setTimeout(updateTitle,300));
+ select(0);
 })();
