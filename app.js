@@ -19,7 +19,7 @@ const $=id=>document.getElementById(id);
     if(/calculator|converter|periodic table|geometry|formula library|stem toolbox|physics|chemistry|trigonometry|log calculator|distance & midpoint|discount|temperature|roman numeral|linear equation|base converter|sequence|triangle area|circle calculator|3d volume|fraction–decimal|permutations|combinations|interest|factorial|quartiles|linear function table|probability/.test(t))return "stem";
     if(/community|study group|leaderboard|challenge|discussion forum|teacher|parent|live class|resource sharing/.test(t))return "community";
     if(/kerala syllabus|textbook|resource|bookmark|pdf study/.test(t))return "resources";
-    if(/multiplication tables?/.test(t))return "stem";
+    if(/multiplication tables?/.test(t))return "writing";
     if(/world alphabets?/.test(t))return "writing";
     if(/dictionary|notes|mind map|voice notes|reading|journal|vocabulary|grammar|typing|text-to-speech|essay|presentation|debate|citation|word & character|spelling|text case|character frequency|reflection/.test(t))return "writing";
     return "study";
