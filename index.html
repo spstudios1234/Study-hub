@@ -48,6 +48,7 @@
           <button type="button" class="tab-button" data-tab="writing" aria-selected="false" onclick="window.studyHubShowCategory && window.studyHubShowCategory('writing')">Writing</button>
           <button type="button" class="tab-button" data-tab="community" aria-selected="false" onclick="window.studyHubShowCategory && window.studyHubShowCategory('community')">Community</button>
           <button type="button" class="tab-button" data-tab="resources" aria-selected="false" onclick="window.studyHubShowCategory && window.studyHubShowCategory('resources')">Resources</button>
+          <button type="button" class="tab-button" data-tab="profiles" aria-selected="false" onclick="window.studyHubShowCategory && window.studyHubShowCategory('profiles')">Profiles</button>
         </nav>
         <p id="tab-description" class="tab-description" aria-live="polite">Your dashboard, tasks and quick notes.</p>
         <div class="dashboard-heading"><div><div class="eyebrow">STUDENT DASHBOARD</div><h1>Good to see you<span class="brand-accent">.</span></h1><p>Small steps today make a big difference tomorrow.</p></div><div class="date-chip" id="today-label"></div></div>
@@ -338,7 +339,12 @@
 <section class="panel feature-panel next-panel"><div class="panel-heading"><div><div class="eyebrow">STATISTICS</div><h2>Quartiles & Range</h2><p class="item-meta">Analyse a sorted data set using the median-of-halves method.</p></div><span class="panel-symbol">Q</span></div><input id="n-quart-values" placeholder="Numbers separated by commas"><button id="n-quart-run" class="button button-primary">Analyse quartiles</button><div id="n-quart-result" class="item-meta"></div></section>
 <section class="panel feature-panel next-panel"><div class="panel-heading"><div><div class="eyebrow">FUNCTIONS</div><h2>Linear Function Table</h2><p class="item-meta">Generate values for y = mx + c.</p></div><span class="panel-symbol">f(x)</span></div><div class="two-inputs"><label>Gradient (m)<input id="n-fn-m" type="number"></label><label>Intercept (c)<input id="n-fn-c" type="number"></label><label>Start x<input id="n-fn-start" type="number" value="-2"></label><label>End x<input id="n-fn-end" type="number" value="2"></label></div><button id="n-fn-run" class="button button-primary">Create value table</button><div id="n-fn-result" class="item-meta"></div></section>
 
-        <footer class="footer">StudyHub <span>•</span> Learn at your own pace.</footer>
+        <section class="panel feature-panel profile-gallery-panel">
+ <div class="panel-heading"><div><div class="eyebrow">STUDYHUB PEOPLE</div><h2>Profile Pictures</h2><p class="item-meta">Your profile and accepted friends' profile photos.</p></div><span class="panel-symbol">◎</span></div>
+ <div class="profile-gallery-toolbar"><p class="item-meta">Only profiles you are allowed to view are shown.</p><button id="profile-gallery-refresh" class="button button-quiet" type="button">Refresh pictures</button></div>
+ <div id="profile-gallery-grid" class="profile-gallery-grid"><p class="empty-state">Sign in to load profile pictures.</p></div>
+</section>
+<footer class="footer">StudyHub <span>•</span> Learn at your own pace.</footer>
       </section>
     </main>
   </div>
