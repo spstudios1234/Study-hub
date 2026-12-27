@@ -32,9 +32,13 @@ const $=id=>document.getElementById(id);
   directoryTitle.className="directory-title";
   const directoryText=document.createElement("p");
   directoryText.className="directory-description";
+  const search=document.createElement("input");
+  search.type="search";search.className="section-search";
+  search.placeholder="Search any StudyHub tool…";
+  search.setAttribute("aria-label","Search all StudyHub sections");
   const tiles=document.createElement("div");
   tiles.className="section-tile-grid";
-  directory.append(directoryTitle,directoryText,tiles);
+  directory.append(directoryTitle,directoryText,search,tiles);
   nav.insertAdjacentElement("afterend",directory);
   const pageBar=document.createElement("div");
   pageBar.className="section-page-bar";
@@ -56,6 +60,7 @@ const $=id=>document.getElementById(id);
     directoryTitle.textContent=(buttons.find(b=>b.dataset.tab===tab)?.textContent||"StudyHub")+" sections";
     directoryText.textContent=descriptions[tab]||"Choose a section to open.";
     tiles.replaceChildren();
+    search.value="";
     if(tab==="home"){
       const dash=document.createElement("button");dash.type="button";dash.className="section-tile";dash.innerHTML='<span class="section-tile-icon">⌂</span><span class="section-tile-title">Dashboard</span><span class="section-tile-meta">Your overview and progress</span>';
       dash.addEventListener("click",()=>openDashboard());tiles.append(dash);
@@ -83,6 +88,23 @@ const $=id=>document.getElementById(id);
     if(heading)heading.classList.remove("tab-hidden");if(stats)stats.classList.remove("tab-hidden");
     window.scrollTo({top:0,behavior:"auto"});
   }
+  search.addEventListener("input",()=>{
+    const q=search.value.trim().toLowerCase();
+    tiles.replaceChildren();
+    if(!q){showDirectory(activeTab);return;}
+    const matches=panels.filter(panel=>titleOf(panel).toLowerCase().includes(q));
+    matches.forEach(panel=>{
+      const tile=document.createElement("button");tile.type="button";tile.className="section-tile";
+      const icon=document.createElement("span");icon.className="section-tile-icon";icon.textContent=(panel.querySelector(".panel-symbol")?.textContent||"✦").trim();
+      const copy=document.createElement("span");copy.className="section-search-copy";
+      const name=document.createElement("span");name.className="section-tile-title";name.textContent=titleOf(panel);
+      const meta=document.createElement("span");meta.className="section-tile-meta";meta.textContent=(buttons.find(b=>b.dataset.tab===panel.dataset.tab)?.textContent||"Study")+" · Open section →";
+      copy.append(name,meta);tile.append(icon,copy);
+      tile.addEventListener("click",()=>{activeTab=panel.dataset.tab;openPanel(panel);});
+      tiles.append(tile);
+    });
+    if(!matches.length){const empty=document.createElement("p");empty.className="empty-state";empty.textContent="No matching StudyHub tools. Try another word.";tiles.append(empty);}
+  });
   back.addEventListener("click",()=>showDirectory(activeTab));
   // Capture tab taps before any other page handlers; works for mouse and touch.
   nav.addEventListener("click",event=>{
