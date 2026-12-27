@@ -222,7 +222,8 @@ const alphabetSets={
  bengali:{name:"বাংলা বর্ণমালা",letters:"অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ ক খ গ ঘ ঙ চ ছ জ ঝ ঞ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম য র ল শ ষ স হ".split(" ")},
  arabic:{name:"الأبجدية العربية",letters:"ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي".split(" ")},
  urdu:{name:"اردو حروفِ تہجی",letters:"ا ب پ ت ٹ ث ج چ ح خ د ڈ ذ ر ڑ ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن ں و ہ ھ ء ی ے".split(" ")},
- sanskrit:{name:"संस्कृत वर्णमाला",letters:"अ आ इ ई उ ऊ ऋ ॠ ऌ ए ऐ ओ औ अं अः क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह".split(" ")}
+ sanskrit:{name:"संस्कृत वर्णमाला",letters:"अ आ इ ई उ ऊ ऋ ॠ ऌ ए ऐ ओ औ अं अः क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह".split(" ")},
+ french:{name:"Français — alphabet français",wiki:"fr",letters:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z".split(" ")},spanish:{name:"Español — alfabeto español",wiki:"es",letters:"A B C D E F G H I J K L M N Ñ O P Q R S T U V W X Y Z".split(" ")},german:{name:"Deutsch — deutsches Alphabet",wiki:"de",letters:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z Ä Ö Ü".split(" ")},italian:{name:"Italiano — alfabeto italiano",wiki:"it",letters:"A B C D E F G H I L M N O P Q R S T U V Z".split(" ")},portuguese:{name:"Português — alfabeto português",wiki:"pt",letters:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z".split(" ")},russian:{name:"Русский — кириллица",wiki:"ru",letters:"А Б В Г Д Е Ё Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я".split(" ")},greek:{name:"Ελληνικά — ελληνικό αλφάβητο",wiki:"el",letters:"Α Β Γ Δ Ε Ζ Η Θ Ι Κ Λ Μ Ν Ξ Ο Π Ρ Σ Τ Υ Φ Χ Ψ Ω".split(" ")},japanese:{name:"日本語 — ひらがな (Hiragana)",wiki:"ja",letters:"あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の は ひ ふ へ ほ ま み む め も や ゆ よ ら り る れ ろ わ を ん".split(" ")},korean:{name:"한국어 — 한글 syllable examples",wiki:"ko",letters:"가 나 다 라 마 바 사 아 자 차 카 타 파 하".split(" ")},chinese:{name:"中文 — 常用汉字 (Chinese characters, not an alphabet)",wiki:"zh",letters:"一 人 大 小 山 水 火 木 日 月 天 地 中 国 学 生 文 字 书".split(" ")},turkish:{name:"Türkçe — Türk alfabesi",wiki:"tr",letters:"A B C Ç D E F G Ğ H I İ J K L M N O Ö P R S Ş T U Ü V Y Z".split(" ")},indonesian:{name:"Bahasa Indonesia — alfabet",wiki:"id",letters:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z".split(" ")},dutch:{name:"Nederlands — alfabet",wiki:"nl",letters:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z".split(" ")},polish:{name:"Polski — alfabet polski",wiki:"pl",letters:"A Ą B C Ć D E Ę F G H I J K L Ł M N Ń O Ó P R S Ś T U W Y Z Ź Ż".split(" ")},ukrainian:{name:"Українська — абетка",wiki:"uk",letters:"А Б В Г Ґ Д Е Є Ж З И І Ї Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ь Ю Я".split(" ")},hebrew:{name:"עברית — האלפבית העברי",wiki:"he",letters:"א ב ג ד ה ו ז ח ט י כ ל מ נ ס ע פ צ ק ר ש ת".split(" ")},persian:{name:"فارسی — الفبای فارسی",wiki:"fa",letters:"ا ب پ ت ث ج چ ح خ د ذ ر ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن و ه ی".split(" ")},swahili:{name:"Kiswahili — alfabeti",wiki:"sw",letters:"A B C D E F G H I J K L M N O P R S T U V W Y Z".split(" ")}
 };
 const alphabetWords={
  english:{
@@ -250,15 +251,17 @@ function renderAlphabet(){
  $("alphabet-words-title").textContent="Choose a letter";
  $("alphabet-words-list").textContent="Words will appear here.";
 }
-$("alphabet-grid").addEventListener("click",e=>{
+$("alphabet-grid").addEventListener("click",async e=>{
  const cell=e.target.closest("button[data-letter]");if(!cell)return;
- const letter=cell.dataset.letter,key=$("alphabet-language").value;
- $("alphabet-words-title").textContent=letter+" — words";
- const words=alphabetWords[key]?.[letter]||[];
- const host=$("alphabet-words-list");host.replaceChildren();
- if(!words.length){host.append(el("p","empty-state","Sample words for this letter are not added yet."));return;}
- words.forEach(word=>host.append(el("div","alphabet-word",word)));
+ const letter=cell.dataset.letter,key=$("alphabet-language").value,set=alphabetSets[key];
  $("alphabet-grid").querySelectorAll(".alphabet-letter").forEach(x=>x.classList.toggle("selected",x===cell));
+ $("alphabet-words-title").textContent=letter+" — words";
+ const host=$("alphabet-words-list");host.textContent="Finding words…";
+ const local=alphabetWords[key]?.[letter]||[];let found=[];
+ try{const url="https://"+(set.wiki||key)+".wiktionary.org/w/api.php?action=query&list=allpages&apprefix="+encodeURIComponent(letter)+"&aplimit=18&format=json&origin=*";const response=await fetch(url);if(response.ok){const data=await response.json();found=(data?.query?.allpages||[]).map(x=>x.title).filter(x=>x&&!x.includes(":")&&x.toLocaleLowerCase().startsWith(letter.toLocaleLowerCase()));}}catch(_){}
+ const words=[...new Set([...local,...found])].slice(0,24);host.replaceChildren();
+ if(!words.length){host.append(el("p","empty-state","No dictionary entries were returned for this letter. Try another letter or check your internet connection."));}
+ else{words.forEach(word=>host.append(el("div","alphabet-word",word)));host.append(el("p","item-meta","Examples from the language dictionary. Some letters may have fewer common words."));}
 });
 $("alphabet-language").addEventListener("change",renderAlphabet);
 renderAlphabet();
