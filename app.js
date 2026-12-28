@@ -149,6 +149,7 @@ const $=id=>document.getElementById(id);
   showDirectory(initial);
   window.studyHubShowCategory=tab=>showDirectory(tab);
   window.studyHubOpenSection=(tab,match)=>{showDirectory(tab);const p=panels.find(x=>x.dataset.tab===tab&&match(titleOf(x)));if(p)openPanel(p);};
+  window.studyHubOpenPanelByTitle=match=>{const p=panels.find(x=>match(titleOf(x)));if(!p)return false;showDirectory(p.dataset.tab);openPanel(p);return true;};
 })();
 
 
@@ -1029,8 +1030,17 @@ refreshAll=async function(){
  });
  document.querySelectorAll("[data-plus-open]").forEach(btn=>btn.addEventListener("click",()=>{
   const kind=btn.dataset.plusOpen;shut();
-  if(kind==="exam")window.studyHubOpenSection?.("exams",t=>/exam hall mode|mock exam|exam practice/i.test(t));
-  if(kind==="progress")window.studyHubOpenSection?.("home",t=>/study streak|weekly report|badges & progress/i.test(t));
-  if(kind==="ai"){const ai=document.querySelector("#c3-ai-overlay, #ai-study-assistant, [data-ai-assistant]");if(ai){ai.classList.remove("hidden");}else window.studyHubOpenSection?.("study",t=>/ai study assistant/i.test(t));}
+  if(kind==="ai"){
+   const opened=window.studyHubOpenPanelByTitle?.(t=>/AI learning studio|AI personal tutor/i.test(t));
+   if(!opened)notify("AI learning tools could not be found. Please refresh and try again.");
+  }
+  if(kind==="exam"){
+   const opened=window.studyHubOpenPanelByTitle?.(t=>/Mock exams|Exam hall mode/i.test(t));
+   if(!opened)notify("Exam practice could not be found. Please refresh and try again.");
+  }
+  if(kind==="progress"){
+   const opened=window.studyHubOpenPanelByTitle?.(t=>/Study streak & weekly report|Badges & progress/i.test(t));
+   if(!opened)notify("Progress insights could not be found. Please refresh and try again.");
+  }
  }));
 })();
