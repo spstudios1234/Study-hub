@@ -162,8 +162,8 @@ const quizBank={
 };
 function notify(s){const el=$("toast");el.textContent=s;el.classList.add("show");clearTimeout(window.studyToast);window.studyToast=setTimeout(()=>el.classList.remove("show"),2700);}
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
-function showAuth(){$("auth-view").classList.remove("hidden");$("app-view").classList.add("hidden");$("logout-btn").classList.add("hidden");$("profile-btn")?.classList.add("hidden");$("user-email").textContent="";}
-function showApp(){$("auth-view").classList.add("hidden");$("app-view").classList.remove("hidden");$("logout-btn").classList.remove("hidden");$("profile-btn")?.classList.remove("hidden");$("user-email").textContent=currentUser?.email||"";$("today-label").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date());window.studyHubShowCategory?.("home");window.scrollTo({top:0,behavior:"instant"});}
+function showAuth(){$("auth-view").classList.remove("hidden");$("app-view").classList.add("hidden");$("logout-btn").classList.add("hidden");$("profile-btn")?.classList.add("hidden");$("plus-btn")?.classList.add("hidden");$("user-email").textContent="";}
+function showApp(){$("auth-view").classList.add("hidden");$("app-view").classList.remove("hidden");$("logout-btn").classList.remove("hidden");$("profile-btn")?.classList.remove("hidden");$("plus-btn")?.classList.remove("hidden");$("user-email").textContent=currentUser?.email||"";$("today-label").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date());window.studyHubShowCategory?.("home");window.scrollTo({top:0,behavior:"instant"});}
 async function getRows(table,order="created_at"){const {data,error}=await db.from(table).select("*").order(order,{ascending:false});if(error)throw error;return data||[];}
 async function refreshAll(){try{[tasks,notes,sessions,flashcards]=await Promise.all([getRows("study_tasks"),getRows("study_notes"),getRows("study_sessions","starts_at"),getRows("study_flashcards")]);renderTasks();renderNotes();renderSessions();renderFlashcards();await loadGroups();await refreshProgress();}catch(e){notify("Could not load some data: "+e.message);}}
 function renderTasks(){ $("open-count").textContent=tasks.filter(x=>!x.completed).length;$("done-count").textContent=tasks.filter(x=>x.completed).length;const host=$("task-list");host.replaceChildren();if(!tasks.length)host.append(el("p","empty-state","No tasks yet. Add your first task above."));tasks.forEach(t=>{const row=el("div","item"+(t.completed?" done":"")),check=el("input","check-button"),main=el("div","item-main"),title=el("div","item-title",t.title),pr=el("span","priority "+t.priority,t.priority),del=el("button","icon-button","Delete");check.type="checkbox";check.checked=t.completed;check.addEventListener("change",()=>updateTask(t.id,{completed:check.checked}));title.append(pr);main.append(title,el("div","item-meta",[t.subject,t.due_date?"Due "+new Date(t.due_date+"T00:00:00").toLocaleDateString():""].filter(Boolean).join(" • ")||"No subject or due date"));del.addEventListener("click",()=>deleteRow("study_tasks",t.id,async()=>{tasks=await getRows("study_tasks");renderTasks();await refreshProgress();}));row.append(check,main,del);host.append(row);});}
@@ -998,4 +998,39 @@ refreshAll=async function(){
  $("c3-profile-form")?.addEventListener("submit",()=>setTimeout(updateTitle,600));
  $("c3-avatar-file")?.addEventListener("change",()=>setTimeout(updateTitle,300));
  select(0);
+})();
+
+
+// StudyHub Plus preview: real study-planning utility; no payment collection.
+(()=>{
+ const button=$("plus-btn"),overlay=$("plus-overlay"),close=$("plus-close");
+ if(!button||!overlay||!close)return;
+ const shut=()=>{overlay.classList.add("hidden");overlay.setAttribute("aria-hidden","true");};
+ button.addEventListener("click",()=>{overlay.classList.remove("hidden");overlay.setAttribute("aria-hidden","false");});
+ close.addEventListener("click",shut);
+ overlay.addEventListener("click",e=>{if(e.target===overlay)shut();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.classList.contains("hidden"))shut();});
+ $("plus-plan-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const subjects=$("plus-subjects").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
+  const days=Number($("plus-days").value),minutes=Number($("plus-minutes").value),host=$("plus-plan-result");
+  host.replaceChildren();
+  if(!subjects.length){host.textContent="Enter at least one subject.";return;}
+  const names=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  const heading=el("h3","","Your weekly revision plan");
+  const list=el("div","plus-plan-list");
+  for(let i=0;i<days;i++){
+   const row=el("div","plus-plan-row");
+   const subject=subjects[i%subjects.length],other=subjects[(i+1)%subjects.length];
+   row.append(el("strong","",names[i]),el("span","",minutes+" min · "+subject+(subjects.length>1?" + "+other:"")));
+   list.append(row);
+  }
+  host.append(heading,list,el("p","plus-footer-note","Tip: take a short break between study blocks and adjust this plan to your school timetable."));
+ });
+ document.querySelectorAll("[data-plus-open]").forEach(btn=>btn.addEventListener("click",()=>{
+  const kind=btn.dataset.plusOpen;shut();
+  if(kind==="exam")window.studyHubOpenSection?.("exams",t=>/exam hall mode|mock exam|exam practice/i.test(t));
+  if(kind==="progress")window.studyHubOpenSection?.("home",t=>/study streak|weekly report|badges & progress/i.test(t));
+  if(kind==="ai"){const ai=document.querySelector("#c3-ai-overlay, #ai-study-assistant, [data-ai-assistant]");if(ai){ai.classList.remove("hidden");}else window.studyHubOpenSection?.("study",t=>/ai study assistant/i.test(t));}
+ }));
 })();
